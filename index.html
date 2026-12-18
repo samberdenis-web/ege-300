@@ -104,7 +104,7 @@
             </div>
 
             <!-- Навигация по разделам, статус сохранения и прогресс -->
-            <div class="mt-4 pt-3 border-t border-slate-800/80 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="mt-4 pt-3 border-t border-slate-800/80 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
                 <!-- Вкладки разделов и бэкап -->
                 <div class="flex flex-wrap items-center gap-2">
                     <nav class="flex flex-wrap items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
@@ -129,26 +129,26 @@
                         <span>Бэкап</span>
                     </button>
 
-                    <button id="storage-badge" type="button" class="px-3 py-2 rounded-xl text-[11px] font-semibold bg-slate-900 border border-slate-800 text-slate-400 flex items-center gap-1.5 transition hover:border-slate-600" title="Нажми, чтобы открыть настройки облачного сохранения">
+                    <button id="storage-badge" type="button" class="px-3 py-2 rounded-xl text-[11px] font-semibold bg-slate-900 border border-slate-800 text-slate-400 flex items-center gap-1.5 transition hover:border-slate-600" title="Нажми, чтобы открыть настройки сохранения">
                         <span id="storage-dot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
-                        <span id="storage-text">Подключение облака...</span>
+                        <span id="storage-text">Проверка памяти...</span>
                     </button>
                 </div>
 
                 <!-- Общий прогресс -->
-                <div class="flex items-center gap-4 flex-1 max-w-lg">
-                    <div class="flex-1">
-                        <div class="flex justify-between text-xs font-semibold mb-1">
-                            <span class="text-slate-400">Пройдено дней плана:</span>
-                            <span id="days-progress-text" class="text-indigo-400 font-mono-num">0 / 184 (0%)</span>
+                <div class="flex items-center gap-4 w-full xl:w-auto xl:flex-1 xl:max-w-md min-w-[260px]">
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-3 text-xs font-semibold mb-1">
+                            <span class="text-slate-400 whitespace-nowrap">Пройдено дней плана:</span>
+                            <span id="days-progress-text" class="text-indigo-400 font-mono-num whitespace-nowrap">0 / 184 (0%)</span>
                         </div>
                         <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
                             <div id="days-progress-bar" class="bg-gradient-to-r from-indigo-500 to-purple-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
                         </div>
                     </div>
-                    <div class="pl-3 border-l border-slate-800 text-right">
-                        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Прогноз ЕГЭ</div>
-                        <div class="font-mono-num text-base sm:text-lg font-black text-emerald-400"><span id="total-predicted-score">82</span><span class="text-slate-500 text-xs">/300</span></div>
+                    <div class="pl-3 border-l border-slate-800 text-right shrink-0">
+                        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold whitespace-nowrap">Прогноз ЕГЭ</div>
+                        <div class="font-mono-num text-base sm:text-lg font-black text-emerald-400 whitespace-nowrap"><span id="total-predicted-score">82</span><span class="text-slate-500 text-xs">/300</span></div>
                     </div>
                 </div>
             </div>
@@ -970,11 +970,15 @@
         };
 
         // ==================== 4. СОСТОЯНИЕ И ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ ====================
+        const LOCAL_STORAGE_KEY = 'ege300_state_v1';
+        const CLOUD_CONFIG_KEY = 'ege300_cloud_cfg_v1';
+
         const SESSION_ID = (typeof crypto !== 'undefined' && crypto.randomUUID)
             ? crypto.randomUUID()
             : 'sess-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
 
-        let cloudMode = 'none'; // 'firebase' | 'sheets' | 'none'
+        let localStorageOk = false;
+        let cloudMode = 'none'; // 'local' | 'firebase' | 'sheets' | 'none'
         let activeCloudUrl = String(GOOGLE_SHEET_URL || '').trim();
         let activeCloudToken = String(GOOGLE_SHEET_TOKEN || '').trim();
         let cloudReady = false;
@@ -1006,7 +1010,82 @@
             activeModalKey: null
         };
 
-        // Форматирование короткого времени HH:MM для статуса синхронизации
+        // Проверка реальной записи и чтения в памяти браузера (localStorage)
+        function probeLocalStorage() {
+            try {
+                const testKey = '__ege300_probe__';
+                const testVal = 'ok_' + Date.now();
+                window.localStorage.setItem(testKey, testVal);
+                const readBack = window.localStorage.getItem(testKey);
+                window.localStorage.removeItem(testKey);
+                localStorageOk = (readBack === testVal);
+            } catch (e) {
+                localStorageOk = false;
+            }
+            return localStorageOk;
+        }
+
+        // Локальное сохранение снимка с проверкой обратной записи
+        function saveToLocalStorage(snapshot) {
+            try {
+                const snap = snapshot || buildSnapshot();
+                const raw = JSON.stringify(snap);
+                window.localStorage.setItem(LOCAL_STORAGE_KEY, raw);
+                const check = window.localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (check !== raw) throw new Error('localStorage readback mismatch');
+                localStorageOk = true;
+                return true;
+            } catch (e) {
+                localStorageOk = false;
+                return false;
+            }
+        }
+
+        // Загрузка прогресса из локальной памяти браузера
+        function loadFromLocalStorage() {
+            try {
+                const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (!raw) return false;
+                const parsed = JSON.parse(raw);
+                applySnapshot(parsed);
+                lastSyncTime = formatTimeShort(parsed.updatedAt);
+                return true;
+            } catch (e) {
+                console.warn('Ошибка чтения localStorage:', e);
+                return false;
+            }
+        }
+
+        // Сохранение ссылки на Google Таблицу локально, чтобы не светить токен в публичном репозитории
+        function saveCloudConfigToLocal(url, token) {
+            if (!localStorageOk) return;
+            try {
+                if (url) {
+                    window.localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify({ url, token }));
+                } else {
+                    window.localStorage.removeItem(CLOUD_CONFIG_KEY);
+                }
+            } catch (e) {
+                // Игнорируем ошибку записи конфига
+            }
+        }
+
+        function loadCloudConfigFromLocal() {
+            if (!localStorageOk || activeCloudUrl) return;
+            try {
+                const raw = window.localStorage.getItem(CLOUD_CONFIG_KEY);
+                if (!raw) return;
+                const cfg = JSON.parse(raw);
+                if (cfg && typeof cfg.url === 'string' && cfg.url.startsWith('https://')) {
+                    activeCloudUrl = cfg.url.trim();
+                    activeCloudToken = typeof cfg.token === 'string' ? cfg.token.trim() : '';
+                }
+            } catch (e) {
+                // Игнорируем битый конфиг
+            }
+        }
+
+        // Форматирование короткого времени HH:MM для статуса сохранения
         function formatTimeShort(input) {
             try {
                 const d = input ? new Date(input) : new Date();
@@ -1027,7 +1106,9 @@
             const desc = document.getElementById('cloud-status-desc');
             const actionsRow = document.getElementById('cloud-actions-row');
 
-            const sourceName = cloudMode === 'sheets' ? 'Google Таблица' : 'Облако';
+            const sourceName = cloudMode === 'sheets'
+                ? 'Google Таблица'
+                : (cloudMode === 'firebase' ? 'Облако' : 'Сохранено в браузере');
 
             if (actionsRow) {
                 actionsRow.classList.toggle('hidden', cloudMode !== 'sheets');
@@ -1043,16 +1124,20 @@
                     title.className = 'text-xs font-extrabold text-emerald-300';
                     title.textContent = cloudMode === 'sheets'
                         ? `Подключено к Google Таблице${tStr}`
-                        : `Встроенное облако активно${tStr}`;
+                        : cloudMode === 'firebase'
+                            ? `Встроенное облако активно${tStr}`
+                            : `Автосохранение в браузере активно${tStr}`;
                 }
                 if (desc) {
                     desc.textContent = detailText || (cloudMode === 'sheets'
-                        ? 'Каждая галочка, балл матрицы и заметка автоматически записываются в твою Google Таблицу. Чтобы не вводить ссылку заново после обновления в Google Сайтах, вставь её в код сайта (блок ниже).'
-                        : 'В этом окне прогресс сохраняется автоматически. Если хочешь встроить трекер в Google Сайты и синхронизировать с телефоном — подключи Google Таблицу ниже.');
+                        ? 'Каждая галочка, балл матрицы и заметка автоматически записываются в твою Google Таблицу и кэшируются в браузере.'
+                        : cloudMode === 'firebase'
+                            ? 'В этом окне прогресс сохраняется автоматически. Если хочешь встроить трекер в Google Сайты и синхронизировать с телефоном — подключи Google Таблицу ниже.'
+                            : 'Все галочки, баллы матрицы и заметки сами сохраняются в этом браузере и не сбрасываются после F5. Google Таблица нужна только для синхронизации между ПК и телефоном.');
                 }
             } else if (state === 'loading' || state === 'saving') {
                 if (dot) dot.className = 'w-2 h-2 rounded-full bg-indigo-400 animate-pulse shrink-0';
-                if (txt) txt.textContent = customLabel || (state === 'loading' ? 'Подключение облака...' : 'Сохранение...');
+                if (txt) txt.textContent = customLabel || (state === 'loading' ? 'Загрузка...' : 'Сохранение...');
                 if (badge) badge.className = 'px-3 py-2 rounded-xl text-[11px] font-semibold bg-indigo-950/40 border border-indigo-800/60 text-indigo-200 flex items-center gap-1.5 transition hover:border-indigo-500';
                 if (box) box.className = 'p-3.5 rounded-2xl border border-indigo-800/60 bg-indigo-950/25 space-y-1';
                 if (title) {
@@ -1072,14 +1157,14 @@
                 if (desc) desc.textContent = detailText || cloudErrorText || 'Не удалось связаться с облаком. Проверь ссылку, интернет и настройку доступа «Все» в Apps Script.';
             } else {
                 if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0';
-                if (txt) txt.textContent = customLabel || 'Облако не подключено';
+                if (txt) txt.textContent = customLabel || 'Память недоступна — нажми «Облако»';
                 if (badge) badge.className = 'px-3 py-2 rounded-xl text-[11px] font-semibold bg-amber-950/40 border border-amber-800/60 text-amber-300 flex items-center gap-1.5 transition hover:border-amber-500';
                 if (box) box.className = 'p-3.5 rounded-2xl border border-amber-800/60 bg-amber-950/20 space-y-1';
                 if (title) {
                     title.className = 'text-xs font-extrabold text-amber-300';
-                    title.textContent = 'Облако пока не подключено';
+                    title.textContent = 'Сохранение пока не настроено';
                 }
-                if (desc) desc.textContent = detailText || 'Сейчас отметки живут только до обновления страницы. Подключи свою Google Таблицу ниже (2 минуты), чтобы прогресс сохранялся всегда и на всех устройствах.';
+                if (desc) desc.textContent = detailText || 'Локальная память браузера заблокирована (частая ситуация в песочнице Google Сайтов). Подключи Google Таблицу ниже или сохраняй копию через «Бэкап».';
             }
         }
 
@@ -1202,6 +1287,7 @@
 
                 if (parsed.data && typeof parsed.data === 'object') {
                     applySnapshot(parsed.data);
+                    saveToLocalStorage(buildSnapshot());
                     lastSyncTime = formatTimeShort(parsed.updatedAt || parsed.data.updatedAt);
                     hasUnsavedChanges = false;
                     refreshAllViews();
@@ -1218,7 +1304,8 @@
                 return true;
             } catch (err) {
                 cloudErrorText = err && err.message ? err.message : String(err);
-                setCloudStatus('error', 'Ошибка Google Таблицы', cloudErrorText);
+                const extra = localStorageOk ? ' Локальный прогресс в этом браузере сохранён.' : '';
+                setCloudStatus('error', 'Ошибка Google Таблицы', cloudErrorText + extra);
                 if (announce) showToast('Не удалось подключить таблицу — проверь ошибку', 'warn');
                 return false;
             }
@@ -1230,11 +1317,23 @@
                 clearTimeout(saveTimer);
                 saveTimer = null;
             }
-            if (cloudMode === 'none') {
+            const payload = buildSnapshot();
+            const localSaved = saveToLocalStorage(payload);
+
+            if (cloudMode === 'none' || cloudMode === 'local') {
+                if (localSaved) {
+                    cloudMode = 'local';
+                    lastSyncTime = formatTimeShort(payload.updatedAt);
+                    hasUnsavedChanges = false;
+                    setCloudStatus('ok');
+                    if (announce) showToast('Прогресс сохранён в браузере!');
+                    return true;
+                }
                 hasUnsavedChanges = true;
                 setCloudStatus('none');
                 return false;
             }
+
             if (cloudWriteInFlight) {
                 cloudWritePending = true;
                 return true;
@@ -1242,7 +1341,6 @@
 
             cloudWriteInFlight = true;
             setCloudStatus('saving');
-            const payload = buildSnapshot();
 
             try {
                 if (cloudMode === 'firebase') {
@@ -1271,10 +1369,13 @@
                 if (announce) showToast('Прогресс записан в облако!');
                 return true;
             } catch (err) {
-                cloudErrorText = err && err.message ? err.message : String(err);
+                const rawErr = err && err.message ? err.message : String(err);
+                cloudErrorText = localSaved
+                    ? `Сохранено в этом браузере, но не отправлено в облако: ${rawErr}`
+                    : rawErr;
                 hasUnsavedChanges = true;
-                setCloudStatus('error', 'Не сохранилось в облако', cloudErrorText);
-                if (announce) showToast('Ошибка сохранения — жми «Облако»', 'warn');
+                setCloudStatus('error', localSaved ? 'Сбой облака (локально ок)' : 'Не сохранилось в облако', cloudErrorText);
+                if (announce) showToast('Ошибка облака — проверь кнопку «Облако»', 'warn');
                 return false;
             } finally {
                 cloudWriteInFlight = false;
@@ -1285,14 +1386,25 @@
             }
         }
 
-        // Универсальная точка сохранения (отложенного или мгновенного)
+        // Универсальная точка сохранения (мгновенно локально + синхронизация с облаком)
         function saveProgress(options = {}) {
             userEditedLocally = true;
-            if (cloudMode === 'none') {
+            const snap = buildSnapshot();
+            const localSaved = saveToLocalStorage(snap);
+
+            if (cloudMode === 'none' || cloudMode === 'local') {
+                if (localSaved) {
+                    cloudMode = 'local';
+                    lastSyncTime = formatTimeShort(snap.updatedAt);
+                    hasUnsavedChanges = false;
+                    setCloudStatus('ok');
+                    return true;
+                }
                 hasUnsavedChanges = true;
                 setCloudStatus('none');
                 return false;
             }
+
             const immediate = !!options.immediate;
             const debounce = !!options.debounce && !immediate;
             const announce = !!options.announce;
@@ -1338,6 +1450,7 @@
                     }
                     try {
                         applySnapshot(data);
+                        saveToLocalStorage(buildSnapshot());
                         hasInitialRemoteSync = true;
                         cloudReady = true;
                         hasUnsavedChanges = false;
@@ -1360,14 +1473,26 @@
                 }
             });
             if (!ok) {
-                cloudMode = 'none';
-                setCloudStatus('none');
+                if (localStorageOk) {
+                    cloudMode = 'local';
+                    setCloudStatus('ok');
+                } else {
+                    cloudMode = 'none';
+                    setCloudStatus('none');
+                }
             }
             return ok;
         }
 
         // Выбор режима хранения при старте приложения
         function initCloudStorage() {
+            probeLocalStorage();
+            if (localStorageOk) {
+                loadFromLocalStorage();
+                loadCloudConfigFromLocal();
+                refreshAllViews();
+            }
+
             if (activeCloudUrl) {
                 cloudMode = 'sheets';
                 pullFromSheets({ saveIfEmpty: true, announce: false });
@@ -1377,10 +1502,16 @@
                 connectFirebaseCloud();
                 return;
             }
-            cloudMode = 'none';
-            setCloudStatus('none');
+            if (localStorageOk) {
+                cloudMode = 'local';
+                hasUnsavedChanges = false;
+                setCloudStatus('ok');
+            } else {
+                cloudMode = 'none';
+                setCloudStatus('none');
+            }
             window.__onEgeFirebaseLoaded = () => {
-                if (cloudMode === 'none' && !activeCloudUrl && window.__egeFirebase && window.__egeFirebase.available) {
+                if ((cloudMode === 'none' || cloudMode === 'local') && !activeCloudUrl && window.__egeFirebase && window.__egeFirebase.available) {
                     connectFirebaseCloud();
                 }
             };
@@ -1589,7 +1720,7 @@
                 updateAllCounters();
                 renderCalendar();
                 if (!saved) {
-                    showToast("Облако не подключено — нажми «Облако» или «Бэкап»", "warn");
+                    showToast("Память браузера недоступна — подключи «Облако» или «Бэкап»", "warn");
                 } else {
                     showToast(targetState ? "День закрыт!" : "Отметка снята");
                 }
@@ -1673,7 +1804,7 @@
                     updateAllCounters();
                     renderCalendar();
                     if (!saved) {
-                        showToast("Облако не подключено — нажми «Облако» или «Бэкап»", "warn");
+                        showToast("Память браузера недоступна — подключи «Облако» или «Бэкап»", "warn");
                     }
                 };
                 box.appendChild(row);
@@ -1767,7 +1898,7 @@
                     updateAllCounters();
                     renderMatrix();
                     if (!saved) {
-                        showToast("Облако не подключено — нажми «Облако» или «Бэкап»", "warn");
+                        showToast("Память браузера недоступна — подключи «Облако» или «Бэкап»", "warn");
                     }
                 };
             });
@@ -1902,7 +2033,7 @@
 
             if (cloudErrorText) {
                 setCloudStatus('error', undefined, cloudErrorText);
-            } else if (cloudMode === 'sheets' || cloudMode === 'firebase') {
+            } else if (cloudMode === 'sheets' || cloudMode === 'firebase' || cloudMode === 'local') {
                 setCloudStatus('ok');
             } else {
                 setCloudStatus('none');
@@ -1928,8 +2059,10 @@
                 hint.textContent = 'Google Таблица подключена — прогресс сохраняется автоматически. Бэкап пригодится как дополнительная копия.';
             } else if (cloudMode === 'firebase') {
                 hint.textContent = 'Встроенное облако активно. Скачай файл или скопируй код, если хочешь перенести отметки на Google Сайты.';
+            } else if (cloudMode === 'local') {
+                hint.textContent = 'Автосохранение в браузере активно — прогресс сохраняется после F5. Бэкап пригодится для переноса отметок на телефон или другой ПК.';
             } else {
-                hint.textContent = 'Облако пока не подключено. Можно сохранить копию вручную или подключить Google Таблицу кнопкой «Облако».';
+                hint.textContent = 'Память браузера недоступна и облако не подключено. Сохрани копию вручную или подключи Google Таблицу кнопкой «Облако».';
             }
 
             const modal = document.getElementById('backup-modal');
@@ -1952,7 +2085,10 @@
                 renderCalendar();
                 renderMatrix();
                 if (saved) {
-                    showToast('Прогресс восстановлен и отправлен в облако!');
+                    const text = (cloudMode === 'sheets' || cloudMode === 'firebase')
+                        ? 'Прогресс восстановлен и отправлен в облако!'
+                        : 'Прогресс восстановлен и сохранён в браузере!';
+                    showToast(text);
                 } else {
                     showToast('Прогресс восстановлен (подключи «Облако», чтобы не сбросилось)', 'warn');
                 }
@@ -2039,7 +2175,7 @@
                 updateAllCounters();
                 renderCalendar();
                 if (!saved) {
-                    showToast("Облако не подключено — нажми «Облако» или «Бэкап»", "warn");
+                    showToast("Память браузера недоступна — подключи «Облако» или «Бэкап»", "warn");
                 } else {
                     showToast(!allDone ? "Все задачи дня выполнены!" : "Отметки сняты");
                 }
@@ -2058,10 +2194,8 @@
             });
 
             document.getElementById('copy-gas-btn').onclick = () => {
-                const token = document.getElementById('cloud-token-input').value;
-                const code = buildAppsScriptCode(token);
                 const area = document.getElementById('gas-code-preview');
-                if (copyTextSafe(code, area)) {
+                if (copyTextSafe(area.value, area)) {
                     showToast('Код для Apps Script скопирован!');
                 } else {
                     showToast('Выдели код вручную и нажми Ctrl+C', 'warn');
@@ -2088,10 +2222,19 @@
                     showToast('Ссылка должна начинаться с https://', 'warn');
                     return;
                 }
+                const prevUrl = activeCloudUrl;
+                const prevToken = activeCloudToken;
                 activeCloudUrl = url;
                 activeCloudToken = token;
-                refreshCloudConfigSnippet(activeCloudUrl, activeCloudToken);
-                await pullFromSheets({ saveIfEmpty: true, announce: true });
+                const ok = await pullFromSheets({ saveIfEmpty: true, announce: true });
+                if (ok) {
+                    saveCloudConfigToLocal(activeCloudUrl, activeCloudToken);
+                    refreshCloudConfigSnippet(activeCloudUrl, activeCloudToken);
+                } else {
+                    activeCloudUrl = prevUrl;
+                    activeCloudToken = prevToken;
+                    refreshCloudConfigSnippet(activeCloudUrl, activeCloudToken);
+                }
             };
 
             document.getElementById('cloud-pull-btn').onclick = () => {
@@ -2155,7 +2298,7 @@
 
             // Повторная отправка при восстановлении интернета
             window.addEventListener('online', () => {
-                if (cloudMode !== 'none' && hasUnsavedChanges) {
+                if ((cloudMode === 'sheets' || cloudMode === 'firebase') && hasUnsavedChanges) {
                     flushCloudSave(false);
                 }
             });
