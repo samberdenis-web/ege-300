@@ -1,0 +1,2261 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ЕГЭ 300: Штаб подготовки 2027</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b0f19;
+            color: #f1f5f9;
+        }
+        .font-mono-num {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Кастомный скроллбар */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111827;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+        }
+        .glass-card {
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(51, 65, 85, 0.6);
+        }
+        .day-cell {
+            transition: all 0.18s ease;
+        }
+        .day-cell:hover {
+            background-color: rgba(30, 41, 59, 0.95);
+            transform: translateY(-1px);
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+    <!-- Верхний командный центр -->
+    <header class="bg-[#0b0f19] border-b border-slate-800 shadow-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                
+                <!-- Лого и цель 300 -->
+                <div class="flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-rose-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 font-mono-num font-black text-white text-lg">
+                            300
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h1 class="text-lg sm:text-xl font-black tracking-tight text-white">ЕГЭ 2027: ШТАБ НА 300 БАЛЛОВ</h1>
+                                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                                    Hardcore Mode
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-0.5">17 декабря 2026 — 18 июня 2027 • 184 дня до абсолютного максимума</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Счетчик прогнозируемых баллов + Таймеры экзаменов -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-950/50 border border-rose-800/60">
+                        <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                        <div class="text-xs">
+                            <span class="text-rose-300 font-semibold">Русский:</span>
+                            <span class="text-white font-bold ml-1">4 июня</span>
+                            <span id="timer-rus" class="text-rose-400 font-mono-num text-[11px] ml-1"></span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-blue-950/50 border border-blue-800/60">
+                        <span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
+                        <div class="text-xs">
+                            <span class="text-blue-300 font-semibold">Математика:</span>
+                            <span class="text-white font-bold ml-1">7 июня</span>
+                            <span id="timer-math" class="text-blue-400 font-mono-num text-[11px] ml-1"></span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-950/50 border border-emerald-800/60">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <div class="text-xs">
+                            <span class="text-emerald-300 font-semibold">Информатика:</span>
+                            <span class="text-white font-bold ml-1">18 июня</span>
+                            <span id="timer-inf" class="text-emerald-400 font-mono-num text-[11px] ml-1"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Навигация по разделам, статус сохранения и прогресс -->
+            <div class="mt-4 pt-3 border-t border-slate-800/80 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <!-- Вкладки разделов и бэкап -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <nav class="flex flex-wrap items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+                        <button data-tab="calendar" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow transition">
+                            📅 Календарь (184 дня)
+                        </button>
+                        <button data-tab="matrix" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition">
+                            🎯 Матрица 300 баллов
+                        </button>
+                        <button data-tab="strategy" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition">
+                            ⚡ Правила 100/100/100
+                        </button>
+                    </nav>
+
+                    <button id="open-cloud-btn" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-200 border border-indigo-500/40 flex items-center gap-1.5 transition" title="Настроить автосохранение в Google Таблицу">
+                        <span>☁️</span>
+                        <span>Облако</span>
+                    </button>
+
+                    <button id="open-backup-btn" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 flex items-center gap-1.5 transition" title="Сохранить или восстановить прогресс">
+                        <span>💾</span>
+                        <span>Бэкап</span>
+                    </button>
+
+                    <button id="storage-badge" type="button" class="px-3 py-2 rounded-xl text-[11px] font-semibold bg-slate-900 border border-slate-800 text-slate-400 flex items-center gap-1.5 transition hover:border-slate-600" title="Нажми, чтобы открыть настройки облачного сохранения">
+                        <span id="storage-dot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
+                        <span id="storage-text">Подключение облака...</span>
+                    </button>
+                </div>
+
+                <!-- Общий прогресс -->
+                <div class="flex items-center gap-4 flex-1 max-w-lg">
+                    <div class="flex-1">
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-slate-400">Пройдено дней плана:</span>
+                            <span id="days-progress-text" class="text-indigo-400 font-mono-num">0 / 184 (0%)</span>
+                        </div>
+                        <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+                            <div id="days-progress-bar" class="bg-gradient-to-r from-indigo-500 to-purple-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="pl-3 border-l border-slate-800 text-right">
+                        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Прогноз ЕГЭ</div>
+                        <div class="font-mono-num text-base sm:text-lg font-black text-emerald-400"><span id="total-predicted-score">82</span><span class="text-slate-500 text-xs">/300</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ОСНОВНОЙ КОНТЕНТ -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ==================== ВКЛАДКА 1: КАЛЕНДАРЬ ==================== -->
+        <section id="view-calendar" class="space-y-5">
+            
+            <!-- Панель управления календарем: Месяцы, Поиск, Фильтры -->
+            <div class="glass-card rounded-2xl p-4 space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <!-- Переключатель месяцев -->
+                    <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0" id="month-selector">
+                        <!-- Кнопки месяцев генерируются JS -->
+                    </div>
+
+                    <!-- Поиск по темам -->
+                    <div class="relative w-full lg:w-72">
+                        <input type="text" id="topic-search" placeholder="Поиск темы (напр. 27, параметры, НН)..." class="w-full bg-slate-900/90 border border-slate-700 rounded-xl pl-9 pr-8 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition">
+                        <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        <button id="clear-search" class="hidden absolute right-2.5 top-2 text-slate-400 hover:text-white text-xs font-bold">✕</button>
+                    </div>
+                </div>
+
+                <!-- Фильтры предметов -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800/80">
+                    <div class="flex flex-wrap items-center gap-1.5" id="subject-filters">
+                        <button data-filter="all" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-950 transition">Все дни</button>
+                        <button data-filter="math" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800/80 text-blue-400 hover:bg-blue-950/60 border border-blue-900/40 transition">Математика (100)</button>
+                        <button data-filter="inf" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800/80 text-emerald-400 hover:bg-emerald-950/60 border border-emerald-900/40 transition">Информатика (100)</button>
+                        <button data-filter="rus" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800/80 text-rose-400 hover:bg-rose-950/60 border border-rose-900/40 transition">Русский (100)</button>
+                        <button data-filter="mock" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800/80 text-amber-400 hover:bg-amber-950/60 border border-amber-900/40 transition">Пробники и Сочинения</button>
+                    </div>
+
+                    <div class="text-xs text-slate-400">
+                        Нагрузка на 300 баллов: <span class="text-white font-bold">4–4.5 ч/день</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Сетка календаря -->
+            <div class="glass-card rounded-2xl overflow-hidden shadow-2xl">
+                <!-- Шапка дней недели -->
+                <div class="hidden md:grid calendar-grid bg-slate-900/95 border-b border-slate-800">
+                    <div class="py-3 text-center text-xs font-bold uppercase tracking-wider text-slate-400">Пн</div>
+                    <div class="py-3 text-center text-xs font-bold uppercase tracking-wider text-slate-400">Вт</div>
+                    <div class="py-3 text-center text-xs font-bold uppercase tracking-wider text-slate-400">Ср</div>
+                    <div class="py-3 text-center text-xs font-bold uppercase tracking-wider text-slate-400">Чт</div>
+                    <div class="py-3 text-center text-xs font-bold uppercase tracking-wider text-slate-400">Пт</div>
+                    <div class="py-3 text-center text-xs font-bold uppercase tracking-wider text-amber-400">Сб • Пробники</div>
+                    <div class="py-3 text-center text-xs font-bold uppercase tracking-wider text-indigo-400">Вс • Разбор и Отдых</div>
+                </div>
+
+                <!-- Ячейки дней -->
+                <div id="calendar-grid-body" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-7 divide-y md:divide-y-0 md:gap-px bg-slate-800/70">
+                    <!-- Рендерится через JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ВКЛАДКА 2: МАТРИЦА 300 БАЛЛОВ ==================== -->
+        <section id="view-matrix" class="hidden space-y-6">
+            <div class="glass-card rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-extrabold text-white">Трекер освоения всех заданий ЕГЭ (Путь к 300)</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">Отмечай задания, которые ты уже решаешь стабильно на максимум. Счетчик автоматически пересчитает твои вторичные баллы из 300.</p>
+                </div>
+                <div class="flex items-center gap-3 bg-slate-900 px-4 py-3 rounded-xl border border-slate-800">
+                    <div>
+                        <div class="text-[11px] text-slate-400">Русский</div>
+                        <div class="font-mono-num font-bold text-rose-400 text-base"><span id="score-rus">0</span>/100</div>
+                    </div>
+                    <div class="text-slate-600">+</div>
+                    <div>
+                        <div class="text-[11px] text-slate-400">Математика</div>
+                        <div class="font-mono-num font-bold text-blue-400 text-base"><span id="score-math">0</span>/100</div>
+                    </div>
+                    <div class="text-slate-600">+</div>
+                    <div>
+                        <div class="text-[11px] text-slate-400">Информатика</div>
+                        <div class="font-mono-num font-bold text-emerald-400 text-base"><span id="score-inf">0</span>/100</div>
+                    </div>
+                    <div class="text-slate-600">=</div>
+                    <div>
+                        <div class="text-[11px] text-slate-400">Сумма</div>
+                        <div class="font-mono-num font-black text-white text-lg"><span id="score-sum">0</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6" id="matrix-columns">
+                <!-- Колонки по 3 предметам генерируются JS -->
+            </div>
+        </section>
+
+        <!-- ==================== ВКЛАДКА 3: СТРАТЕГИЯ 100/100/100 ==================== -->
+        <section id="view-strategy" class="hidden space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Карточка Русский 100 -->
+                <div class="glass-card rounded-2xl p-6 border-t-4 border-t-rose-500 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-extrabold text-white">Русский язык → 100</h3>
+                        <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 font-mono-num text-xs font-bold">50 / 50 перв.</span>
+                    </div>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Цена одной любой ошибки на 100 баллах — потеря 2–3 вторичных баллов сразу. Тест нужно решать за 30 минут с двойной перепроверкой.
+                    </p>
+                    <ul class="space-y-2.5 text-xs text-slate-300">
+                        <li class="flex items-start gap-2"><span class="text-rose-400 font-bold">1.</span><span><strong>Словники ФИПИ наизусть:</strong> ударения (№4), паронимы (№5), словарные корни (№9). Выучить к концу января.</span></li>
+                        <li class="flex items-start gap-2"><span class="text-rose-400 font-bold">2.</span><span><strong>Ловушки 8 и 26 заданий:</strong> дают больше всего первичных баллов в тесте. Отработать до автоматизма.</span></li>
+                        <li class="flex items-start gap-2"><span class="text-rose-400 font-bold">3.</span><span><strong>Сочинение на 21/21:</strong> пиши простые, синтаксически прозрачные конструкции. Избегай канцелярита и рискованных метафор (критерии К7–К10).</span></li>
+                        <li class="flex items-start gap-2"><span class="text-rose-400 font-bold">4.</span><span><strong>Строгая проверка:</strong> минимум 25 сочинений за полгода должны быть проверены экспертом/учителем по актуальным критериям.</span></li>
+                    </ul>
+                </div>
+
+                <!-- Карточка Математика 100 -->
+                <div class="glass-card rounded-2xl p-6 border-t-4 border-t-blue-500 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-extrabold text-white">Математика → 100</h3>
+                        <span class="px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-400 font-mono-num text-xs font-bold">32 / 32 перв.</span>
+                    </div>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        У тебя уже есть база (1–13, 15, 16). Главный вызов для сотки — забрать все баллы за геометрию (14, 17), параметры (18) и пункт «в» теории чисел (19).
+                    </p>
+                    <ul class="space-y-2.5 text-xs text-slate-300">
+                        <li class="flex items-start gap-2"><span class="text-blue-400 font-bold">1.</span><span><strong>Тайминг экзамена (235 мин):</strong> 1–12 за 20 мин; 13, 15, 16 за 45 мин; оставшиеся 2 часа 50 мин — чисто на 14, 17, 18, 19.</span></li>
+                        <li class="flex items-start gap-2"><span class="text-blue-400 font-bold">2.</span><span><strong>Параметры (18):</strong> владеть и графикой (координаты xOy и xOa), и аналитикой (квадратный трехчлен, инвариантность/симметрия).</span></li>
+                        <li class="flex items-start gap-2"><span class="text-blue-400 font-bold">3.</span><span><strong>Геометрия (14 и 17):</strong> в стереометрии держи в запасе метод координат для проверки углов и расстояний, но оформляй классически.</span></li>
+                        <li class="flex items-start gap-2"><span class="text-blue-400 font-bold">4.</span><span><strong>Оформление ФИПИ:</strong> каждый переход в неравенствах (ОДЗ/рационализация) и каждый шаг в 19в должен быть железно обоснован.</span></li>
+                    </ul>
+                </div>
+
+                <!-- Карточка Информатика 100 -->
+                <div class="glass-card rounded-2xl p-6 border-t-4 border-t-emerald-500 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-extrabold text-white">Информатика → 100</h3>
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-mono-num text-xs font-bold">29 / 29 перв.</span>
+                    </div>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        С нуля до 100 за 6 месяцев — самый интенсивный трек. Секрет в том, чтобы автоматизировать 1–23 номера на Python и освободить 2 часа под 24–27 задания.
+                    </p>
+                    <ul class="space-y-2.5 text-xs text-slate-300">
+                        <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">1.</span><span><strong>Python-шаблоны:</strong> до марта довести до автоматизма код для 2, 5, 6, 8, 12, 14, 15, 16, 17, 19–21, 23 заданий.</span></li>
+                        <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">2.</span><span><strong>Двойная проверка:</strong> критичные задачи (например, 19–21 или 15) решай и кодом, и руками/Excel, чтобы исключить невнимательность.</span></li>
+                        <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">3.</span><span><strong>Задания 24, 25, 26:</strong> регулярные выражения, оптимизация делителей до √N, сортировки и жадные алгоритмы в Python + Excel.</span></li>
+                        <li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">4.</span><span><strong>Задание 27 (2 балла):</strong> сначала всегда пиши простой переборный код для файла А, сверяй с эффективным алгоритмом, и только потом запускай файл Б.</span></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- МОДАЛЬНОЕ ОКНО ДНЯ -->
+    <div id="day-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-5">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <h3 id="modal-title" class="text-xl font-black text-white">17 декабря 2026</h3>
+                        <span id="modal-badge" class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Четверг</span>
+                    </div>
+                    <p id="modal-subtitle" class="text-xs text-slate-400 mt-1">Целевая нагрузка: 4 часа</p>
+                </div>
+                <button id="modal-close" type="button" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- Чек-лист задач дня -->
+            <div id="modal-task-list" class="space-y-3 max-h-[50vh] overflow-y-auto pr-1">
+                <!-- Задачи дня -->
+            </div>
+
+            <!-- Заметка / Баллы -->
+            <div class="pt-3 border-t border-slate-800">
+                <label for="modal-note-input" class="block text-xs font-bold text-slate-300 mb-1.5">Заметки по дню / результаты пробников / ошибки:</label>
+                <textarea id="modal-note-input" rows="2" placeholder="Запиши сюда баллы, сложные номера или вопросы для повторения..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"></textarea>
+            </div>
+
+            <!-- Кнопка закрыть / отметить весь день -->
+            <div class="flex items-center gap-3 pt-1">
+                <button id="modal-complete-all" type="button" class="flex-1 py-3 px-4 rounded-xl font-bold text-sm bg-indigo-600 hover:bg-indigo-500 text-white transition shadow-lg shadow-indigo-600/20">
+                    Выполнить все задачи дня
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО РЕЗЕРВНОГО КОПИРОВАНИЯ (ЭКСПОРТ / ИМПОРТ) -->
+    <div id="backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <h3 class="text-lg font-black text-white">Резервная копия прогресса</h3>
+                    <p id="backup-storage-hint" class="text-xs text-slate-400 mt-1">Сохраняй копию файлом или кодом, чтобы переносить отметки между устройствами и не терять их в песочнице Google Сайтов.</p>
+                </div>
+                <button id="backup-close" type="button" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- Файлы JSON -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button id="export-file-btn" type="button" class="py-2.5 px-4 rounded-xl font-bold text-xs bg-indigo-600 hover:bg-indigo-500 text-white transition">
+                    ⬇ Скачать файл (.json)
+                </button>
+                <button id="import-file-btn" type="button" class="py-2.5 px-4 rounded-xl font-bold text-xs bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 transition">
+                    ⬆ Загрузить файл (.json)
+                </button>
+                <input type="file" id="import-file-input" accept=".json,application/json,text/plain" class="hidden">
+            </div>
+
+            <!-- Код JSON (работает даже если скачивание файлов заблокировано iframe) -->
+            <div class="pt-3 border-t border-slate-800 space-y-2">
+                <label for="backup-json-area" class="block text-xs font-bold text-slate-300">Или сохрани/вставь код бэкапа вручную:</label>
+                <textarea id="backup-json-area" rows="5" placeholder='{"completedTasks":{}, ...}' class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-[11px] font-mono-num text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-500"></textarea>
+                <div class="flex flex-wrap gap-2">
+                    <button id="copy-code-btn" type="button" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 transition">
+                        📋 Скопировать код
+                    </button>
+                    <button id="apply-code-btn" type="button" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/40 transition">
+                        ↻ Восстановить из кода
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО ОБЛАЧНОГО СОХРАНЕНИЯ (GOOGLE ТАБЛИЦА) -->
+    <div id="cloud-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <h3 class="text-lg font-black text-white">Облачное автосохранение (Google Таблица)</h3>
+                    <p class="text-xs text-slate-400 mt-1">Подключи свою бесплатную таблицу, чтобы все галочки, заметки и баллы сохранялись в Google Сайтах и синхронизировались между ПК и телефоном.</p>
+                </div>
+                <button id="cloud-close" type="button" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- Текущий статус синхронизации -->
+            <div id="cloud-status-box" class="p-3.5 rounded-2xl border border-slate-700 bg-slate-950/80 space-y-1">
+                <div id="cloud-status-title" class="text-xs font-extrabold text-slate-200">Облако не подключено</div>
+                <div id="cloud-status-desc" class="text-[11px] text-slate-400 leading-relaxed">Настрой таблицу за пару минут по инструкции ниже — все изменения будут записываться автоматически.</div>
+            </div>
+
+            <!-- Кнопки ручной синхронизации (видны, когда подключена таблица) -->
+            <div id="cloud-actions-row" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button id="cloud-pull-btn" type="button" class="py-2.5 px-4 rounded-xl font-bold text-xs bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 transition">
+                    ↻ Загрузить из таблицы (с телефона)
+                </button>
+                <button id="cloud-push-btn" type="button" class="py-2.5 px-4 rounded-xl font-bold text-xs bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 transition">
+                    ⬆ Записать текущие данные в таблицу
+                </button>
+            </div>
+
+            <!-- Поля подключения ссылки веб-приложения Apps Script -->
+            <div class="pt-3 border-t border-slate-800 space-y-3">
+                <div>
+                    <label for="cloud-url-input" class="block text-xs font-bold text-slate-300 mb-1.5">Ссылка на веб-приложение Google Apps Script (…/exec):</label>
+                    <input id="cloud-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-mono-num text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label for="cloud-token-input" class="block text-xs font-bold text-slate-300 mb-1.5">Секретный код (необязательно, для защиты таблицы):</label>
+                    <input id="cloud-token-input" type="text" placeholder="Например: my-ege-2027 (оставь пустым, если не нужен)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono-num text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500">
+                </div>
+                <button id="cloud-connect-btn" type="button" class="w-full py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm bg-indigo-600 hover:bg-indigo-500 text-white transition shadow-lg shadow-indigo-600/20">
+                    Проверить и подключить таблицу
+                </button>
+            </div>
+
+            <!-- Готовые строки для постоянной вставки в HTML в Google Сайтах -->
+            <div id="cloud-snippet-wrap" class="hidden pt-3 border-t border-slate-800 space-y-2">
+                <div class="text-xs font-bold text-amber-300">Чтобы Google Сайты помнили эту таблицу после каждого F5:</div>
+                <p class="text-[11px] text-slate-400 leading-relaxed">Замени две первые строчки внутри блока <code class="text-slate-200">&lt;script&gt;</code> в коде сайта на этот фрагмент и нажми «Опубликовать»:</p>
+                <textarea id="cloud-config-snippet" rows="2" readonly class="w-full bg-slate-950 border border-amber-700/60 rounded-xl p-2.5 text-[11px] font-mono-num text-amber-200 focus:outline-none"></textarea>
+                <button id="copy-config-line-btn" type="button" class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-amber-600/20 hover:bg-amber-600/30 text-amber-200 border border-amber-500/40 transition">
+                    📋 Скопировать эти 2 строчки
+                </button>
+            </div>
+
+            <!-- Короткая инструкция и готовый код Apps Script -->
+            <div class="pt-3 border-t border-slate-800 space-y-2.5">
+                <div class="text-xs font-extrabold text-white">Быстрая настройка за 2 минуты:</div>
+                <ol class="list-decimal list-inside space-y-1.5 text-[11px] text-slate-300 leading-relaxed">
+                    <li>Создай новую пустую <strong>Google Таблицу</strong> и назови её, например, «ЕГЭ 300».</li>
+                    <li>Открой <strong>Расширения → Apps Script</strong>, удали стандартный код и вставь скрипт ниже (при желании сначала впиши секретный код в поле выше — он подставится сам).</li>
+                    <li>Нажми <strong>Начать развёртывание → Новое развёртывание</strong> → выбери тип <strong>Веб-приложение</strong>.</li>
+                    <li>В поле «Запуск от имени» оставь <strong>Я</strong>, а в поле «У кого есть доступ» обязательно выбери <strong>Все</strong>.</li>
+                    <li>Подтверди доступ (если появится экран предупреждения — «Дополнительные настройки» → «Перейти на страницу…»), скопируй выданную ссылку <code class="text-slate-200">…/exec</code>, вставь её выше и проверь связь.</li>
+                </ol>
+                <textarea id="gas-code-preview" rows="7" readonly class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-[11px] font-mono-num text-slate-300 focus:outline-none"></textarea>
+                <button id="copy-gas-btn" type="button" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 transition">
+                    📋 Скопировать код для Apps Script
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Уведомление Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-800 border border-slate-700 text-white px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm font-semibold flex items-center gap-2.5">
+        <span id="toast-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        <span id="toast-text">Обновлено</span>
+    </div>
+
+    <script>
+        // ==================== 0. НАСТРОЙКА ОБЛАКА ДЛЯ GOOGLE САЙТОВ ====================
+        // После развёртывания Apps Script вставь ссылку (.../exec) между кавычками:
+        const GOOGLE_SHEET_URL = '';
+        // Если указал SECRET_TOKEN в Apps Script — впиши такой же код сюда:
+        const GOOGLE_SHEET_TOKEN = '';
+
+        // ==================== 1. УЧЕБНАЯ ПРОГРАММА НА 300 БАЛЛОВ (БЕЗ ПОВТОРОВ) ====================
+        // 67 уникальных занятий: декабрь — май (3 этапа: база → углубление → шлифовка и архив ЕГЭ)
+        const inf300Queue = [
+            // --- Этап 1: База Python, Excel и разбор всех типов 1–27 (33 занятия) ---
+            "Python: установка PyCharm/VSCode, переменные, ввод/вывод, целочисленная арифметика (//, %, **).",
+            "Python: условные конструкции if-elif-else, сложные логические выражения (and, or, not).",
+            "Python: циклы while и for, range(), вложенные циклы, поиск минимума/максимума.",
+            "Python: списки (list), срезы, методы append/sort/count, генераторы списков (list comprehensions).",
+            "Python: строки (str), методы replace/split/count/join. Задание 12 (редактор строк) — 20 прототипов.",
+            "Python: пользовательские функции (def), возврат значений, область видимости, базовая рекурсия.",
+            "Python: системы счисления (bin, oct, hex, int(s, base)), перевод в любую СС. Задание 14 — 20 задач.",
+            "Python: алгебра логики (itertools.product, таблицы истинности). Задание 2 кодом — 20 прототипов.",
+            "Excel: абсолютные/относительные ссылки, ВПР, СУММЕСЛИМН, СЧЁТЕСЛИМН. Задание 3 (БД) — 15 задач.",
+            "Excel: логика и фильтры в таблицах. Задание 9 (числовые строки) — 15 прототипов в Excel и Python.",
+            "Excel: динамическое программирование. Задание 18 (робот-сборщик монет со стенками и порталами).",
+            "Теория без кода: Задание 1 (неоднозначные графы) и Задание 4 (условие Фано, минимальная длина).",
+            "Теория без кода: Задание 7 (кодирование звука/изображений) и Задание 11 (информационный объем).",
+            "Теория без кода: Задание 10 (поиск в Word с учетом регистра и словоформ) + Задание 22 (процессы).",
+            "Python: комбинаторика (itertools.product, permutations). Задание 8 (слова и числа) — 25 прототипов.",
+            "Python: моделирование алгоритмов. Задание 5 (поразрядная обработка, троичная/четверичная СС).",
+            "Python: исполнитель Черепаха. Задание 6 (аналитический подсчет + перебор координат в Python).",
+            "Python: теория множеств и делители. Задание 15 (делители, поразрядная конъюнкция &, отрезки).",
+            "Python: кэширование рекурсии (sys.setrecursionlimit, @lru_cache). Задание 16 — 25 сложных задач.",
+            "Python: чтение файлов (open), обработка пар/троек/четверок элементов. Задание 17 — 20 прототипов.",
+            "Теория игр: Задания 19–21 (1 куча камней) — полный разбор в Excel и аналитическим деревом.",
+            "Теория игр: Задания 19–21 (2 кучи камней) — универсальный рекурсивный шаблон на Python.",
+            "Динамическое программирование: Задание 23 (траектории с обязательными/запрещенными шагами).",
+            "Обработка файлов: Задание 24 (цепочки символов, метод двух указателей, replace/split) — 15 задач.",
+            "Обработка файлов: Задание 24 (сложные прототипы СтатГрада и регулярные выражения re).",
+            "Теория чисел в Python: Задание 25 (маски fnmatch, поиск делителей за O(√N), простые числа).",
+            "Алгоритмы сортировки: Задание 26 (жадные алгоритмы, тайм-слоты, рассадка — решение в Excel).",
+            "Алгоритмы сортировки: Задание 26 (сложные задачи на симуляцию очередей и контейнеров в Python).",
+            "Задание 27 (База на 1 балл): написание переборного решения для файла А за 10 минут.",
+            "Задание 27 (Эффективность на 2 балла): префиксные суммы и остатки от деления (файл Б).",
+            "Задание 27 (Эффективность на 2 балла): метод двух указателей, динамика и кластеризация (файл Б).",
+            "Спринт 1–18: решение первой части на время (цель: 30 минут, 100% точность).",
+            "Разбор «гробов» с Kompege и вариантов СтатГрада (задания 8, 15, 17, 24, 26, 27).",
+            // --- Этап 2: Углубление, IP-сети (№13) и сложные прототипы (22 занятия) ---
+            "Углубление №1 и №4: симметричные графы и обратное условие Фано — 20 сложных задач без ошибок.",
+            "Углубление №2 и №15: вложенные логические формулы, неполные таблицы истинности и отрезки с границами.",
+            "Углубление №5: нестандартные системы счисления (5-, 6-, 12-ричные) и обратные задачи — 20 штук.",
+            "Углубление №6: пересечение и объединение фигур Черепахи, точный подсчет точек на границе и внутри.",
+            "Углубление №7 и №11: пакетная передача файлов, архивы, комбинированные алфавиты и пароли.",
+            "Углубление №8: ограничения на соседние буквы/цифры, подсчет номера слова в упорядоченном списке.",
+            "Углубление №9: сложные условия в строках Excel (ЕСЛИ + СЧЁТЕСЛИ) и быстрая сверка кодом на Python.",
+            "Углубление №10 и №22: поиск со спецсимволами в Word, диаграммы Ганта и время простоя процессов.",
+            "Углубление №12: подбор минимального N в редакторе строк и ускорение медленных циклов.",
+            "Задание 13 (IP-сети): маски подсети, адрес сети и широковещательный адрес (модуль ipaddress) — 20 задач.",
+            "Углубление №14: системы счисления с параметром x (большие основания 100+ и перебор цифр).",
+            "Углубление №16: соотношения вида F(n) - F(n-1), обход предела глубины рекурсии через цикл.",
+            "Углубление №17: файлы с отрицательными числами и условия по минимуму/максимуму всего файла.",
+            "Углубление №18: робот с угловыми стенками, двойные проходы и монеты с телепортами — 12 задач.",
+            "Углубление №19–21: игры с делением/вычитанием, 3 команды и неудачный первый ход Пети.",
+            "Углубление №23: ДП с ограничением длины программы и запретом одинаковых команд подряд.",
+            "Практикум №24 (ч.1): арифметические выражения и скобочные цепочки в строках (re + конечный автомат).",
+            "Практикум №24 (ч.2): ограничение числа вхождений подстроки (метод скользящего окна).",
+            "Практикум №25: делители в больших диапазонах, факторизация, простые числа и сложные маски fnmatch.",
+            "Практикум №26 (ч.1): двухкритериальная сортировка, камеры хранения, конференции и парковки.",
+            "Практикум №26 (ч.2): симуляция процессов по событиям, временные интервалы и сверка в Excel.",
+            "Практикум №27 (ч.1): кластеризация и центроиды, проверка выбросов и визуальный анализ данных.",
+            // --- Этап 3: Шлифовка, архив ЕГЭ и стресс-тесты (12 занятий) ---
+            "Практикум №27 (ч.2): динамика на парах/подпоследовательностях и префиксные суммы с остатками.",
+            "Практикум №27 (ч.3): схема «перебор за 5 мин + эффективный код + сверка на файле А» (3 задачи).",
+            "Двойная проверка №1–18: каждое задание двумя способами (аналитика + Python / Excel) на время.",
+            "Спринт №1–23: решение всего блока без единой ошибки с целевым временем до 55 минут.",
+            "Стресс-тест №24–25: 6 свежих прототипов подряд (СтатГрад / база Полякова) под таймер.",
+            "Стресс-тест №26: 4 задачи повышенной сложности на Python без подглядывания в разборы.",
+            "Стресс-тест №27: 3 полные задачи (файлы А и Б) с проверкой граничных случаев и аномалий.",
+            "Архив ЕГЭ 2023–2026 (ч.1): прорешивание реальных вариантов основной волны (номера 1–23).",
+            "Архив ЕГЭ 2023–2026 (ч.2): реальные задачи 24–27 прошлых лет и анализ ловушек в условиях.",
+            "Ревизия тетради ошибок (информатика): перерешать все задачи, где ошибался с февраля по апрель.",
+            "Проверка шаблонов Python: написать с нуля по памяти шаблоны для 2, 5, 6, 8, 12, 13, 14, 15, 19–21, 23–25.",
+            "Контрольный прогон перед финалом: блок 1–25 без ошибок + проверка аккуратности чтения файлов."
+        ];
+
+        // 66 уникальных занятий: декабрь — май
+        const rus300Queue = [
+            // --- Этап 1: База орфографии, норм, пунктуации, текста и сочинения (27 занятий) ---
+            "Задание 9: корни с чередованием, проверяемые и ВСЕ словарные корни из навигатора ФИПИ (40 тестов).",
+            "Задание 10: приставки ПРЕ-/ПРИ-, З/С, Ъ/Ь, Ы/И после приставок + исключения (40 тестов).",
+            "Задание 11: суффиксы существительных, прилагательных, глаголов и наречий (40 тестов).",
+            "Задание 12: личные окончания глаголов и суффиксы причастий (спряжения и исключения, 45 тестов).",
+            "Задание 13: слитное и раздельное написание НЕ и НИ со всеми частями речи (40 тестов).",
+            "Задание 14: слитное, раздельное и дефисное написание слов (омонимичные части речи, 40 тестов).",
+            "Задание 15: правописание Н и НН в отглагольных прилагательных, причастиях и наречиях (45 тестов).",
+            "Задание 4: орфоэпический словник ФИПИ — заучивание всех слов + 50 тренировочных тестов.",
+            "Задание 5: словник паронимов ФИПИ — разбор значений всех пар + 40 тренировочных тестов.",
+            "Задание 6: лексические нормы (плеоназмы, тавтология, нарушение лексической сочетаемости).",
+            "Задание 7: морфологические нормы (множ. число существительных, числительные, степени сравнения).",
+            "Задание 8: синтаксические нормы (10 типов грамматических ошибок, 2 первичных балла — 30 заданий).",
+            "Задание 16: запятые в ССП и при однородных членах (общий второстепенный член, 2 балла).",
+            "Задание 17: обособленные определения и обстоятельства (причастные и деепричастные обороты).",
+            "Задание 18: вводные слова, обращения и слова-ловушки (однако, наконец, действительно).",
+            "Задание 19: знаки препинания в сложноподчиненном предложении (СПП с несколькими придаточными).",
+            "Задание 20: знаки препинания на стыке союзов (проверка продолжения «то, так, но»).",
+            "Задание 21: пунктуационный анализ текста (все правила постановки запятой, тире и двоеточия).",
+            "Работа с текстом: Задания 1–3 (средства связи предложений, лексическое значение, стилистика).",
+            "Работа с текстом: Задания 22–26 (смысловой анализ, функционально-смысловые типы речи, тропы).",
+            "Сочинение (Задание 27): разбор критериев К1–К12 для оценки 21/21. Формулировка проблемы.",
+            "Сочинение (Задание 27): комментарий — подбор 2 иллюстраций, пояснение и анализ смысловой связи.",
+            "Сочинение (Задание 27): авторская позиция + собственное отношение с обоснованием (К1–К4 на макс).",
+            "Сочинение (Задание 27): практика №1 — написание полного сочинения с проверкой речи (К10).",
+            "Сочинение (Задание 27): практика №2 — написание полного сочинения на время (90 минут).",
+            "Работа над микроошибками: прогон сложных прототипов сборника Дощинского (варианты 1–10).",
+            "Работа над микроошибками: прогон сложных прототипов сборника Дощинского (варианты 11–20).",
+            // --- Этап 2: Исключения, сложные тексты и серия сочинений (25 занятий) ---
+            "Орфография (углубление №9–10): омонимичные корни («примирять/примерять») и редкие словарные слова.",
+            "Орфография (углубление №11–12): глаголы на -ОВА-/-ЫВА-, -ЕТЬ/-ИТЬ и причастия на -ЯЩ-/-ЮЩ- (50 тестов).",
+            "Орфография (углубление №13–15): краткие причастия/прилагательные, отыменные и отглагольные Н/НН.",
+            "Культура речи (углубление №4): трудные ударения в глаголах и причастиях (сверлит, начата, кровоточит).",
+            "Культура речи (углубление №5): самые частые ловушки паронимов (абонемент/абонент, невежа/невежда).",
+            "Нормы (углубление №6–7): падежи числительных («пятьюстами семьюдесятью»), окончания -а/-ы (35 тестов).",
+            "Задание 8 (продвинутый блок): несогласованное приложение, деепричастный оборот и косвенная речь.",
+            "Пунктуация (углубление №16): ловушки с «как… так и», общим вводным словом и неоднородными определениями.",
+            "Пунктуация (углубление №17): уточняющие члены, сравнительные обороты и причастный оборот перед словом.",
+            "Пунктуация (углубление №18): слова-хамелеоны (к счастью, в конце концов, между тем, впрочем) — 40 тестов.",
+            "Пунктуация (углубление №19–20): «и… то/так/но», несколько стыков союзов и однородное подчинение.",
+            "Пунктуация (углубление №21): тире в БСП, при приложении и между подлежащим и сказуемым.",
+            "Текст (углубление №1–3): тонкие оттенки стилей речи, вводные и указательные слова как средства связи.",
+            "Текст (углубление №22–26): разграничение типов речи и редкие приемы (парцелляция, анафора, оксюморон).",
+            "Сочинение №3 (художественный текст): работа с неявной позицией автора и подтекстом.",
+            "Сочинение №4 (публицистический текст): точная смысловая связь (дополнение, противопоставление, следствие).",
+            "Сочинение №5 (философский текст): подбор убедительных литературных и жизненных аргументов.",
+            "Редактура сочинения (К7–К10): чистка собственных старых текстов от повторов, плеоназмов и штампов.",
+            "Сочинение №6 на время (75 минут) + жесткая самопроверка по чек-листу К1–К12.",
+            "Сборник Дощинского (варианты 21–28): только тестовая часть на таймер (цель: 28 мин, 0–1 ошибка).",
+            "Сборник Дощинского (варианты 29–36): только тестовая часть + выписка всех спорных слов.",
+            "Сочинение №7 (наука, искусство, память): опора на простые и синтаксически прозрачные конструкции.",
+            "Орфографический марафон №9–15: 3 блока по 20 заданий подряд без единой ошибки.",
+            "Пунктуационный марафон №16–21: 3 блока по 20 заданий с устным объяснением каждой запятой.",
+            "Сочинение №8: чистовое письмо на бланке (без исправлений) с контролем времени.",
+            // --- Этап 3: Шлифовка на 100 баллов (14 занятий) ---
+            "Ревизия ударений (№4): полный прогон словника ФИПИ с нуля — выписать и проговорить все ошибки.",
+            "Ревизия паронимов (№5): составить свои предложения с 25 самыми трудными парами паронимов.",
+            "Контрольный блок №6–8: 25 сложных заданий подряд на грамматические и лексические ошибки.",
+            "Контрольный блок №9–12: ловушки открытого банка ФИПИ + сложные слова из тетради ошибок.",
+            "Контрольный блок №13–15: производные предлоги и союзы («в течение / вследствие / зато / тоже»).",
+            "Контрольный блок №16–21: сложные варианты СтатГрада и сборников прошлых лет.",
+            "Контрольный блок №1–3 и №22–26: разбор 4 разных текстов и трудных средств выразительности.",
+            "Сочинение №9 (режим экзамена): текст прошлых лет + проверка логики переходов (К5).",
+            "Сочинение №10 (режим экзамена): проверка пунктуации и грамматики каждого предложения с конца текста.",
+            "Разбор реальных сканов ЕГЭ (100 баллов vs 94–96): за какие мелочи снимают 1–2 балла.",
+            "Двойной тест на скорость: 2 полных варианта тестовой части за 60 минут с разбором сомнительных мест.",
+            "Выразительность (№26): отличие эпитета от метафоры, метонимии от синекдохи, иронии от сарказма.",
+            "Сочинение №11 (генеральная репетиция): полный текст за 80 минут + лист самопроверки.",
+            "Итоговый чек-лист перед финишной неделей: прогон тетради ошибок по орфографии, пунктуации и речи."
+        ];
+
+        // 67 уникальных занятий (пн, ср, пт): декабрь — май
+        const math300Queue = [
+            // --- Этап 1: Закрытие всех типов 1–19 и критерии (17 занятий) ---
+            "Задания 1–12: спидран первой части (цель: 20 минут без единой вычислительной ошибки).",
+            "Задание 13 (Тригонометрия): сложные уравнения с ОДЗ, отбор корней (окружность + неравенства).",
+            "Задание 15 (Неравенства): метод рационализации для показательных, логарифмических и модульных.",
+            "Задание 16 (Экономика): смешанные схемы кредитов, вклады с доп. взносами и оптимизация.",
+            "Задание 18 (Параметры): графический метод в (x; y) — окружности, полуплоскости, модули.",
+            "Задание 18 (Параметры): графический метод в (x; a) — пучок прямых, уголки, касание парабол.",
+            "Задание 18 (Параметры): аналитический метод — теоремы о расположении корней квадратного трехчлена.",
+            "Задание 18 (Параметры): использование симметрии (четность/инвариантность) и монотонности.",
+            "Задание 14 (Стереометрия): классика — построение сечений, теорема о трех перпендикулярах (п. «а»).",
+            "Задание 14 (Стереометрия): метод координат в пространстве — углы, расстояния до плоскости и прямой.",
+            "Задание 14 (Стереометрия): комбинации круглых тел и многогранников (сферы, конусы, цилиндры).",
+            "Задание 17 (Планиметрия): вписанные/описанные окружности, степени точки, касательные (п. «а»).",
+            "Задание 17 (Планиметрия): теоремы Менелая, Чевы, Птолемея, ортоцентр и лемма о трезубце.",
+            "Задание 17 (Планиметрия): сложные вычислительные задачи (п. «б») с дополнительными построениями.",
+            "Задание 19 (Теория чисел): делимость, НОД/НОК, остатки, уравнения в целых числах (п. «а», «б»).",
+            "Задание 19 (Теория чисел): принцип Дирихле, оценка + пример, прогрессии и максимальные значения (п. «в»).",
+            "Критерии ФИПИ 100 баллов: разбор реальных сканов работ на 100 баллов и типичных снятий.",
+            // --- Этап 2: Глубокая проработка 2-й части (30 занятий) ---
+            "№13 (углубление): показательные и логарифмические уравнения с отбором корней через логарифмы/арксинусы.",
+            "№15 (углубление): логарифмы с переменным основанием и неравенства с двойной заменой (полный разбор ОДЗ).",
+            "№16 (углубление): дифференцированный и аннуитетный кредиты с нестандартным графиком долга.",
+            "№16 (оптимизация): функции прибыли, производная в экономике и задачи на целочисленный перебор.",
+            "№14 (стереометрия, п. «а»): доказательство параллельности и перпендикулярности прямых и плоскостей (6 задач).",
+            "№14 (стереометрия, п. «б»): расстояния между скрещивающимися прямыми (метод объемов + координаты).",
+            "№14 (стереометрия): сечения куба, призмы и пирамиды — вычисление площадей через проекцию.",
+            "№14 (стереометрия): двугранные углы и углы между плоскостями (проверка классикой и векторами).",
+            "№14 (круглые тела): вписанный и описанный шар, сечения цилиндра и конуса (5 задач).",
+            "№17 (планиметрия): свойства биссектрисы, медианы, высот и ортотреугольника (6 задач с п. «а»).",
+            "№17 (планиметрия): внешнее и внутреннее касание окружностей, общая касательная.",
+            "№17 (планиметрия): четырехугольники, трапеции и теоремы об отношении площадей.",
+            "№17 (планиметрия): подобие и метод площадей в задачах с окружностями и хордами.",
+            "№17 (планиметрия): вспомогательная окружность и гомотетия — продвинутые прототипы прошлых лет.",
+            "№18 (параметры, графика xOy): системы с окружностями, ромбами (|x|+|y|=a) и касаниями.",
+            "№18 (параметры, графика xOa): уравнения с модулями и корнями, выколотые точки и ОДЗ.",
+            "№18 (параметры, аналитика): теорема Виета, замена переменной и ограничения на число корней.",
+            "№18 (параметры, тригонометрия): замена t = sin x / cos x с учетом области значений [-1; 1].",
+            "№18 (параметры, инвариантность): единственное решение — проверка четности и обязательная достаточность.",
+            "№18 (параметры, монотонность): производная, оценка области значений и функциональные неравенства.",
+            "№18 (параметры, системы): перебор граничных значений и проверка случаев совпадения корней.",
+            "№19 (арифметика): десятичная запись чисел, признаки делимости и остатки от деления (п. а, б, в).",
+            "№19 (последовательности): арифметическая и геометрическая прогрессии с ограничениями на сумму.",
+            "№19 (средние и проценты): изменение среднего арифметического, баллы, переливания и обмены.",
+            "№19 (графы и наборы): разбиение чисел на группы, невозможные конфигурации и контрпримеры.",
+            "№19 (оценка + пример): 4 задачи с жестким доказательством невозможности большего/меньшего (п. «в»).",
+            "№19 (уравнения в целых числах): разложение на множители и перебор остатков.",
+            "№1–12 (хардкор-проверка): ловушки вероятности (№4–5), текстовые задачи (№10) и графики (№11–12).",
+            "№13+15+16 (блок на скорость): 2 комплекта по 3 задачи с полным чистовым оформлением за 80 минут.",
+            "№14 (контрольный срез): 3 новые задачи по стереометрии с проверкой каждого геометрического факта.",
+            // --- Этап 3: Архив ФИПИ, связки сложных задач и тайминг (20 занятий) ---
+            "№17 (контрольный срез): 3 новые задачи по планиметрии на полное доказательство и счет.",
+            "№18 (контрольный срез): 3 новые задачи с параметром (графика, аналитика и функциональный метод).",
+            "№19 (контрольный срез): 3 полные задачи с оформлением пунктов «а», «б», «в» по критериям экспертов.",
+            "Варианты СтатГрада (ч.1): задачи №14 и №17 повышенной сложности с разбором идей.",
+            "Варианты СтатГрада (ч.2): задачи №18 и №19 повышенной сложности с разбором ловушек.",
+            "Реальный ЕГЭ 2022–2023: разбор всей второй части основной и резервной волн (№14, 17, 18, 19).",
+            "Реальный ЕГЭ 2024–2025: разбор всей второй части основной и досрочной волн (№14, 17, 18, 19).",
+            "Реальный ЕГЭ 2026 + досрочная волна 2027: актуальные тренды оформления и нестандартные ходы.",
+            "Связка №14 + №18 (тайминг): решить обе задачи на чистовик за 85 минут.",
+            "Связка №17 + №19 (тайминг): решить обе задачи на чистовик за 90 минут.",
+            "Геометрические обоснования: какие теоремы можно применять без доказательства, а какие нужно доказывать.",
+            "Проверка типичных потерь: буквы k/n в №13, потерянные квадраты и выколотые точки в №15.",
+            "№16 (особые прототипы): 4 самые запутанные задачи на оптимизацию с нелинейным ограничением.",
+            "Параметры с логарифмами и степенями: отработка аккуратных выколотых точек и проверки ОДЗ.",
+            "Стереометрия (комбинации тел): 4 задачи на сферы, касающиеся граней и ребер пирамиды.",
+            "Планиметрия (редкие конфигурации): ортоцентр, вневписанная окружность и поворот — 4 задачи.",
+            "Теория чисел (№19в): сложные идеи — инвариант, раскраска и принцип крайнего элемента.",
+            "Ревизия тетради ошибок (математика): повторно решить все задачи с 0–2 баллами за весну.",
+            "Шлифовка оформления чистовика: проверка записи ответов, единиц измерения и ограничений в №13–19.",
+            "Генеральная проверка формы: быстрый прогон №1–12 + план распределения 235 минут на экзамене."
+        ];
+
+        // 22 уникальных четверговых тренинга по математике (17 дек — 20 мая)
+        const mathThuDrill = [
+            "Отработка 13, 15, 16 заданий до идеала + проверка оформления по критериям.",
+            "№13 (тригонометрия): проверка букв (k/n), отбор корней двумя способами (круг + неравенство).",
+            "№15 (неравенства): метод интервалов с четными степенями (полный квадрат, выколотые точки) — 6 задач.",
+            "№16 (кредиты): точная таблица и проверка граничных целых значений S — 4 задачи.",
+            "№1–12 (скорость): 2 варианта первой части подряд на точность (цель: 24/24 за 35 минут).",
+            "№13 (смешанные уравнения): показательные и логарифмические уравнения с ОДЗ — 5 задач.",
+            "№15 (рационализация): переход от логарифмов/модулей с обязательным письменным обоснованием.",
+            "№16 (вклады и доп. взносы): составление модели без округлений промежуточных процентов.",
+            "№14 (сечения): построение 4 сечений методом следов и параллельного переноса.",
+            "№17 (окружности): 4 задачи на свойства вписанных углов, касательной и секущей (п. «а»).",
+            "№18 (параметры, графика): аккуратное построение окружностей, полуплоскостей и уголков.",
+            "№19 (пункты а, б): 5 задач на быстрый подбор примера и короткое доказательство.",
+            "№13 + №15 (связка на время): чистовое оформление обеих задач за 35 минут без описок.",
+            "№16 (оптимизация): 3 задачи с производной и проверкой целых точек вокруг минимума/максимума.",
+            "№14 (координаты): тренировка определителя, нормали плоскости и расстояния до плоскости.",
+            "№17 (доказательство п. «а»): 4 задачи на подобие треугольников и теорему о биссектрисе.",
+            "№18 (параметры, аналитика): расположение корней квадратного трехчлена и дискриминант.",
+            "№19 (оценка + пример): 3 задачи на строгое обоснование границы в пункте «в».",
+            "№1–12 (ловушки ФИПИ): задачи на вероятность (№4–5), производную (№8, 12) и текст (№10).",
+            "Контрольная по №13, 15, 16: полный срез с самопроверкой подстановкой корней и точек.",
+            "Разбор ошибок в оформлении: проверка всех своих старых решений №13–19 по критериям ФИПИ.",
+            "Финальный четверговый разгон: №1–12 за 18 минут + одна сложная задача №18 или №14 на чистовик."
+        ];
+
+        // Уникальные планы для финальных марафонов в мае–июне
+        const mayRusSprint = [
+            "Полный прогон орфографии №9–12 + повторение словарных слов из навигатора ФИПИ + 1 вариант математики.",
+            "Полный прогон орфографии №13–15 (НЕ/НИ, Н/НН, слитно/раздельно) + сочинение (К1–К6) + 1 вариант математики.",
+            "Заучивание всего орфоэпического словника (№4) и трудных паронимов (№5) + тест на 28 мин + 2 задачи №14/17.",
+            "Культура речи №6–8 (все 10 типов ошибок) + мини-редактура сочинения (К7–К10) + 2 задачи №18.",
+            "Полный прогон пунктуации №16–21 с объяснением каждой запятой и тире + 2 задачи №19 (а, б, в).",
+            "Работа с текстом №1–3 и №22–26 + полный пробник по русскому на время + 1–12 математики на скорость.",
+            "Закрытие тетради ошибок по русскому: спорные исключения + план проверки чистовика сочинения."
+        ];
+
+        const junMathSprint = [
+            "Повторение формул стереометрии/планиметрии, разбор свежих вариантов прошлых лет и задач Дальнего Востока.",
+            "Финальная проверка оформления №13–19, прогон №1–12 за 20 минут, разбор плана на 235 минут. Вечером отдых и сон!"
+        ];
+
+        const junInfMarathon = [
+            "Марафон день 1: 2 варианта Kompege + отработка блоков №1–11 (цель: 100% точность за 25 минут).",
+            "Марафон день 2: 2 варианта Kompege + скоростной прогон шаблонов Python №2, 5, 6, 8, 12, 13, 14.",
+            "Марафон день 3: 2 варианта Kompege + сложные прототипы №15, 16, 17 и 23 (двойная проверка).",
+            "Марафон день 4: 2 варианта Kompege + теория игр №19–21 (анализ + Excel + Python без единой ошибки).",
+            "Марафон день 5: интенсив по №24 — 6 сложных строковых задач (регулярные выражения и два указателя).",
+            "Марафон день 6: интенсив по №25 — 6 задач на маски fnmatch и оптимизированный поиск делителей.",
+            "Марафон день 7: интенсив по №26 — 4 задачи (сортировки, очереди, сверка в Excel и Python).",
+            "Марафон день 8: интенсив по №27 — 3 полные задачи (перебор на файле А + эффективный алгоритм для Б).",
+            "Марафон день 9: генеральная репетиция КЕГЭ (3 ч 55 мин строго по таймеру) + разбор всех микроошибок."
+        ];
+
+        // ==================== 2. ГЕНЕРАЦИЯ КАЛЕНДАРЯ (17.12.2026 — 18.06.2027) ====================
+        const startDate = new Date(2026, 11, 17);
+        const endDate = new Date(2027, 5, 18);
+        const daysMap = {};
+        const monthsMeta = [
+            { year: 2026, month: 11, name: "Декабрь 2026", short: "Дек" },
+            { year: 2027, month: 0,  name: "Январь 2027",  short: "Янв" },
+            { year: 2027, month: 1,  name: "Февраль 2027", short: "Фев" },
+            { year: 2027, month: 2,  name: "Март 2027",    short: "Мар" },
+            { year: 2027, month: 3,  name: "Апрель 2027",  short: "Апр" },
+            { year: 2027, month: 4,  name: "Май 2027",     short: "Май" },
+            { year: 2027, month: 5,  name: "Июнь 2027",    short: "Июн" }
+        ];
+
+        function toDateKey(d) {
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, ch => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[ch]));
+        }
+
+        let ptr = new Date(startDate);
+        let iIdx = 0, rIdx = 0, mIdx = 0, thuIdx = 0;
+
+        while (ptr <= endDate) {
+            const key = toDateKey(ptr);
+            const m = ptr.getMonth() + 1;
+            const d = ptr.getDate();
+            const wd = ptr.getDay();
+
+            let tasks = [];
+            let hours = "4 ч";
+            let kind = "study";
+
+            if (m === 12 && d === 31) {
+                tasks = [{ id: `${key}-0`, sub: "rus", title: "Итоги декабря (1.5 ч)", desc: "Повторение ударений (№4), сбор всех конспектов и шаблонов Python. Вечером отдых." }];
+                hours = "1.5 ч";
+                kind = "rest";
+            } else if (m === 1 && d === 1) {
+                tasks = [{ id: `${key}-0`, sub: "rest", title: "Новый год: Полный отдых", desc: "Восстановление сил перед январским рывком." }];
+                hours = "0 ч";
+                kind = "rest";
+            } else if (m === 1 && d === 2) {
+                tasks = [
+                    { id: `${key}-0`, sub: "inf", title: "Информатика (1.5 ч)", desc: "Разминка: повторение синтаксиса Python (циклы, списки, строки)." },
+                    { id: `${key}-1`, sub: "math", title: "Математика (1 ч)", desc: "Прогон 1-й части на скорость + 2 задачи №13." }
+                ];
+                hours = "2.5 ч";
+            } else if (m === 5 && d >= 25) {
+                const left = 4 + (31 - d);
+                const sprintIdx = d - 25;
+                tasks = [
+                    { id: `${key}-0`, sub: "rus", title: `Финиш Русский (до ЕГЭ ${left} дн.)`, desc: mayRusSprint[sprintIdx] || mayRusSprint[mayRusSprint.length - 1] }
+                ];
+                hours = "4.5 ч";
+            } else if (m === 6) {
+                if (d === 1) {
+                    tasks = [
+                        { id: `${key}-0`, sub: "rus", title: "Финиш Русский (4.5 ч)", desc: "2 полных варианта ЕГЭ подряд на время + выписка всех сомнительных правил и слов." }
+                    ];
+                    hours = "4.5 ч";
+                } else if (d === 2) {
+                    tasks = [
+                        { id: `${key}-0`, sub: "rus", title: "Финиш Русский (4.5 ч)", desc: "1 полный вариант + финальный прогон клише для сочинения, пунктуации №16–21 и паронимов." }
+                    ];
+                    hours = "4.5 ч";
+                } else if (d === 3) {
+                    tasks = [
+                        { id: `${key}-0`, sub: "rus", title: "День перед ЕГЭ (2 ч)", desc: "Легкое повторение словников ФИПИ (4, 5, 9 задания) до 16:00. Вечером отдых и ранний сон." }
+                    ];
+                    hours = "2 ч";
+                } else if (d === 4) {
+                    tasks = [
+                        { id: `${key}-0`, sub: "exam", title: "ЭКЗАМЕН: РУССКИЙ ЯЗЫК (Цель: 100)", desc: "Холодная голова, двойная проверка теста и чистовое сочинение без речевых рисков!" }
+                    ];
+                    hours = "Экзамен";
+                    kind = "exam";
+                } else if (d === 5 || d === 6) {
+                    tasks = [
+                        { id: `${key}-0`, sub: "math", title: "Финиш Математика (5 ч)", desc: junMathSprint[d - 5] }
+                    ];
+                    hours = "5 ч";
+                } else if (d === 7) {
+                    tasks = [
+                        { id: `${key}-0`, sub: "exam", title: "ЭКЗАМЕН: МАТЕМАТИКА (Цель: 100)", desc: "20 минут на 1-ю часть, железное обоснование в 13–19 заданиях. Полный отдых вечером!" }
+                    ];
+                    hours = "Экзамен";
+                    kind = "exam";
+                } else if (d >= 8 && d <= 16) {
+                    tasks = [
+                        { id: `${key}-0`, sub: "inf", title: "Марафон Информатика (5 ч)", desc: junInfMarathon[d - 8] }
+                    ];
+                    hours = "5 ч";
+                } else if (d === 17) {
+                    tasks = [
+                        { id: `${key}-0`, sub: "inf", title: "День перед ЕГЭ (2.5 ч)", desc: "Повторение всех шаблонов Python (2, 5, 8, 12, 13, 14, 15, 19–21, 23–27) до 16:00. Сон перед финалом." }
+                    ];
+                    hours = "2.5 ч";
+                } else if (d === 18) {
+                    tasks = [
+                        { id: `${key}-0`, sub: "exam", title: "ФИНАЛ: ИНФОРМАТИКА (Цель: 100)", desc: "Перепроверка ответов двумя способами, перебор + эффективный код в 27 задании. Забираем 300!" }
+                    ];
+                    hours = "Экзамен";
+                    kind = "exam";
+                }
+            } else {
+                if (wd === 1) { // Пн
+                    tasks = [
+                        { id: `${key}-0`, sub: "math", title: "Математика (2.5 ч)", desc: math300Queue[mIdx++] || math300Queue[math300Queue.length - 1] },
+                        { id: `${key}-1`, sub: "inf", title: "Информатика (1.5 ч)", desc: inf300Queue[iIdx++] || inf300Queue[inf300Queue.length - 1] }
+                    ];
+                } else if (wd === 2) { // Вт
+                    tasks = [
+                        { id: `${key}-0`, sub: "inf", title: "Информатика (2.5 ч)", desc: inf300Queue[iIdx++] || inf300Queue[inf300Queue.length - 1] },
+                        { id: `${key}-1`, sub: "rus", title: "Русский язык (1.5 ч)", desc: rus300Queue[rIdx++] || rus300Queue[rus300Queue.length - 1] }
+                    ];
+                } else if (wd === 3) { // Ср
+                    tasks = [
+                        { id: `${key}-0`, sub: "math", title: "Математика (2.5 ч)", desc: math300Queue[mIdx++] || math300Queue[math300Queue.length - 1] },
+                        { id: `${key}-1`, sub: "rus", title: "Русский язык (1.5 ч)", desc: rus300Queue[rIdx++] || rus300Queue[rus300Queue.length - 1] }
+                    ];
+                } else if (wd === 4) { // Чт
+                    tasks = [
+                        { id: `${key}-0`, sub: "inf", title: "Информатика (2.5 ч)", desc: inf300Queue[iIdx++] || inf300Queue[inf300Queue.length - 1] },
+                        { id: `${key}-1`, sub: "math", title: "Математика (1.5 ч)", desc: mathThuDrill[thuIdx++] || mathThuDrill[mathThuDrill.length - 1] }
+                    ];
+                } else if (wd === 5) { // Пт
+                    tasks = [
+                        { id: `${key}-0`, sub: "math", title: "Математика (2 ч)", desc: math300Queue[mIdx++] || math300Queue[math300Queue.length - 1] },
+                        { id: `${key}-1`, sub: "rus", title: "Русский язык (2 ч)", desc: rus300Queue[rIdx++] || rus300Queue[rus300Queue.length - 1] }
+                    ];
+                } else if (wd === 6) { // Сб — день пробников
+                    const wNum = Math.floor((ptr - startDate) / (7 * 86400000));
+                    kind = "mock";
+                    hours = "5 ч";
+                    if (wNum % 3 === 0) {
+                        tasks = [
+                            { id: `${key}-0`, sub: "mock", title: "Пробник: Математика (3 ч 55 мин)", desc: "Полный вариант с чистовым оформлением всех задач 13–19 на бланках." },
+                            { id: `${key}-1`, sub: "rus", title: "Русский (1 ч)", desc: "Повторение словников ФИПИ (ударения, паронимы, корни)." }
+                        ];
+                    } else if (wNum % 3 === 1) {
+                        tasks = [
+                            { id: `${key}-0`, sub: "mock", title: "Пробник: Информатика (3 ч 55 мин)", desc: "Полный компьютерный вариант на Kompege с решением 26 и 27 задач." },
+                            { id: `${key}-1`, sub: "rus", title: "Сочинение ЕГЭ (1.5 ч)", desc: "Написание полного сочинения (Задание 27) на 21/21 балл." }
+                        ];
+                    } else {
+                        tasks = [
+                            { id: `${key}-0`, sub: "mock", title: "Пробник: Русский язык (3 ч 30 мин)", desc: "Тест (30 мин) + Сочинение (2 ч) + строгий разбор ошибок." },
+                            { id: `${key}-1`, sub: "math", title: "Математика (1.5 ч)", desc: "Разбор сложных задач 17, 18 или 19 номера." }
+                        ];
+                    }
+                } else if (wd === 0) { // Вс — разбор и отдых
+                    kind = "rest";
+                    hours = "1.5 ч";
+                    tasks = [
+                        { id: `${key}-0`, sub: "rest", title: "Тетрадь ошибок + Отдых", desc: "Анализ всех ошибок за неделю по 3 предметам (1.5 ч). После 13:00 — полный выходной без учебы!" }
+                    ];
+                }
+            }
+
+            daysMap[key] = {
+                date: new Date(ptr),
+                key,
+                tasks,
+                hours,
+                kind
+            };
+
+            ptr.setDate(ptr.getDate() + 1);
+        }
+
+        // ==================== 3. МАТРИЦА ЗАДАНИЙ ДЛЯ КАЛЬКУЛЯТОРА 300 БАЛЛОВ ====================
+        const examTasksMatrix = {
+            rus: {
+                name: "Русский язык",
+                color: "rose",
+                maxPrimary: 50,
+                items: [
+                    { id: "r1", label: "Задания 1–3 (Работа с микротекстом)", pts: 3, done: false },
+                    { id: "r2", label: "Задания 4–7 (Ударения, паронимы, нормы)", pts: 4, done: false },
+                    { id: "r3", label: "Задание 8 (Синтаксические нормы)", pts: 2, done: false },
+                    { id: "r4", label: "Задания 9–12 (Орфография: корни, приставки, суффиксы)", pts: 4, done: false },
+                    { id: "r5", label: "Задания 13–15 (НЕ/НИ, слитно/раздельно, Н/НН)", pts: 3, done: false },
+                    { id: "r6", label: "Задания 16–21 (Пунктуация: запятые, тире, двоеточие)", pts: 7, done: false },
+                    { id: "r7", label: "Задания 22–26 (Смысловой анализ и средства выразительности)", pts: 6, done: false },
+                    { id: "r8", label: "Задание 27 (Сочинение ЕГЭ на 21/21 балл)", pts: 21, done: false }
+                ]
+            },
+            math: {
+                name: "Профильная математика",
+                color: "blue",
+                maxPrimary: 32,
+                items: [
+                    { id: "m1", label: "Задания 1–12 (Первая часть без ошибок)", pts: 12, done: true },
+                    { id: "m2", label: "Задание 13 (Уравнения: тригонометрия / логарифмы)", pts: 2, done: true },
+                    { id: "m3", label: "Задание 15 (Неравенства: метод рационализации)", pts: 2, done: true },
+                    { id: "m4", label: "Задание 16 (Экономическая задача)", pts: 2, done: true },
+                    { id: "m5", label: "Задание 14 (Стереометрия: сечения, углы, расстояния)", pts: 3, done: false },
+                    { id: "m6", label: "Задание 17 (Планиметрия: окружности, доказательство и счет)", pts: 3, done: false },
+                    { id: "m7", label: "Задание 18 (Задача с параметром)", pts: 4, done: false },
+                    { id: "m8", label: "Задание 19 (Теория чисел: пункты а, б, в)", pts: 4, done: false }
+                ]
+            },
+            inf: {
+                name: "Информатика (КЕГЭ)",
+                color: "emerald",
+                maxPrimary: 29,
+                items: [
+                    { id: "i1", label: "Задания 1, 3, 4, 7, 9, 10, 11, 18 (База без кода и Excel)", pts: 8, done: false },
+                    { id: "i2", label: "Задания 2, 5, 6, 8, 12, 13, 14 (Алгоритмы и логика на Python)", pts: 7, done: false },
+                    { id: "i3", label: "Задания 15, 16, 17, 22, 23 (Рекурсия, файлы, динамика)", pts: 5, done: false },
+                    { id: "i4", label: "Задания 19–21 (Теория игр: 1 и 2 кучи камней)", pts: 3, done: false },
+                    { id: "i5", label: "Задания 24 и 25 (Обработка строк и делители/маски)", pts: 2, done: false },
+                    { id: "i6", label: "Задание 26 (Сортировка и жадные алгоритмы)", pts: 2, done: false },
+                    { id: "i7", label: "Задание 27 (Эффективные алгоритмы на 2 балла)", pts: 2, done: false }
+                ]
+            }
+        };
+
+        // ==================== 4. СОСТОЯНИЕ И ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ ====================
+        const SESSION_ID = (typeof crypto !== 'undefined' && crypto.randomUUID)
+            ? crypto.randomUUID()
+            : 'sess-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+
+        let cloudMode = 'none'; // 'firebase' | 'sheets' | 'none'
+        let activeCloudUrl = String(GOOGLE_SHEET_URL || '').trim();
+        let activeCloudToken = String(GOOGLE_SHEET_TOKEN || '').trim();
+        let cloudReady = false;
+        let cloudWriteInFlight = false;
+        let cloudWritePending = false;
+        let cloudErrorText = '';
+        let lastSyncTime = '';
+        let hasUnsavedChanges = false;
+        let userEditedLocally = false;
+        let hasInitialRemoteSync = false;
+        let saveTimer = null;
+        let toastTimer = null;
+        let inIframe = false;
+
+        // Определяем, запущен ли трекер внутри встроенной рамки (Google Сайты / Preview)
+        try {
+            inIframe = window.self !== window.top;
+        } catch (e) {
+            inIframe = true;
+        }
+
+        const appState = {
+            activeTab: 'calendar',
+            monthIndex: 0,
+            filter: 'all',
+            searchQuery: '',
+            completedTasks: {}, // taskId -> boolean
+            notes: {},          // dateKey -> string
+            activeModalKey: null
+        };
+
+        // Форматирование короткого времени HH:MM для статуса синхронизации
+        function formatTimeShort(input) {
+            try {
+                const d = input ? new Date(input) : new Date();
+                if (Number.isNaN(d.getTime())) return '';
+                return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+            } catch (e) {
+                return '';
+            }
+        }
+
+        // Обновление индикатора в шапке и карточки статуса внутри окна «Облако»
+        function setCloudStatus(state, customLabel, detailText) {
+            const dot = document.getElementById('storage-dot');
+            const txt = document.getElementById('storage-text');
+            const badge = document.getElementById('storage-badge');
+            const box = document.getElementById('cloud-status-box');
+            const title = document.getElementById('cloud-status-title');
+            const desc = document.getElementById('cloud-status-desc');
+            const actionsRow = document.getElementById('cloud-actions-row');
+
+            const sourceName = cloudMode === 'sheets' ? 'Google Таблица' : 'Облако';
+
+            if (actionsRow) {
+                actionsRow.classList.toggle('hidden', cloudMode !== 'sheets');
+            }
+
+            if (state === 'ok') {
+                const tStr = lastSyncTime ? ` • ${lastSyncTime}` : '';
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+                if (txt) txt.textContent = customLabel || `${sourceName}${tStr}`;
+                if (badge) badge.className = 'px-3 py-2 rounded-xl text-[11px] font-semibold bg-emerald-950/40 border border-emerald-800/60 text-emerald-300 flex items-center gap-1.5 transition hover:border-emerald-600';
+                if (box) box.className = 'p-3.5 rounded-2xl border border-emerald-800/70 bg-emerald-950/25 space-y-1';
+                if (title) {
+                    title.className = 'text-xs font-extrabold text-emerald-300';
+                    title.textContent = cloudMode === 'sheets'
+                        ? `Подключено к Google Таблице${tStr}`
+                        : `Встроенное облако активно${tStr}`;
+                }
+                if (desc) {
+                    desc.textContent = detailText || (cloudMode === 'sheets'
+                        ? 'Каждая галочка, балл матрицы и заметка автоматически записываются в твою Google Таблицу. Чтобы не вводить ссылку заново после обновления в Google Сайтах, вставь её в код сайта (блок ниже).'
+                        : 'В этом окне прогресс сохраняется автоматически. Если хочешь встроить трекер в Google Сайты и синхронизировать с телефоном — подключи Google Таблицу ниже.');
+                }
+            } else if (state === 'loading' || state === 'saving') {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-indigo-400 animate-pulse shrink-0';
+                if (txt) txt.textContent = customLabel || (state === 'loading' ? 'Подключение облака...' : 'Сохранение...');
+                if (badge) badge.className = 'px-3 py-2 rounded-xl text-[11px] font-semibold bg-indigo-950/40 border border-indigo-800/60 text-indigo-200 flex items-center gap-1.5 transition hover:border-indigo-500';
+                if (box) box.className = 'p-3.5 rounded-2xl border border-indigo-800/60 bg-indigo-950/25 space-y-1';
+                if (title) {
+                    title.className = 'text-xs font-extrabold text-indigo-300';
+                    title.textContent = state === 'loading' ? 'Синхронизация с облаком…' : 'Сохранение изменений…';
+                }
+                if (desc && detailText) desc.textContent = detailText;
+            } else if (state === 'error') {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-400 animate-pulse shrink-0';
+                if (txt) txt.textContent = customLabel || 'Ошибка облака — проверь';
+                if (badge) badge.className = 'px-3 py-2 rounded-xl text-[11px] font-semibold bg-rose-950/40 border border-rose-800/60 text-rose-300 flex items-center gap-1.5 transition hover:border-rose-500';
+                if (box) box.className = 'p-3.5 rounded-2xl border border-rose-800/70 bg-rose-950/25 space-y-1';
+                if (title) {
+                    title.className = 'text-xs font-extrabold text-rose-300';
+                    title.textContent = 'Ошибка синхронизации';
+                }
+                if (desc) desc.textContent = detailText || cloudErrorText || 'Не удалось связаться с облаком. Проверь ссылку, интернет и настройку доступа «Все» в Apps Script.';
+            } else {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0';
+                if (txt) txt.textContent = customLabel || 'Облако не подключено';
+                if (badge) badge.className = 'px-3 py-2 rounded-xl text-[11px] font-semibold bg-amber-950/40 border border-amber-800/60 text-amber-300 flex items-center gap-1.5 transition hover:border-amber-500';
+                if (box) box.className = 'p-3.5 rounded-2xl border border-amber-800/60 bg-amber-950/20 space-y-1';
+                if (title) {
+                    title.className = 'text-xs font-extrabold text-amber-300';
+                    title.textContent = 'Облако пока не подключено';
+                }
+                if (desc) desc.textContent = detailText || 'Сейчас отметки живут только до обновления страницы. Подключи свою Google Таблицу ниже (2 минуты), чтобы прогресс сохранялся всегда и на всех устройствах.';
+            }
+        }
+
+        // Компактный снимок прогресса (отбрасываем false и пустые заметки)
+        function buildSnapshot() {
+            const cleanCompleted = {};
+            Object.keys(appState.completedTasks).forEach(k => {
+                if (appState.completedTasks[k]) cleanCompleted[k] = true;
+            });
+            const cleanNotes = {};
+            Object.keys(appState.notes).forEach(k => {
+                const val = appState.notes[k];
+                if (typeof val === 'string' && val.trim() !== '') {
+                    cleanNotes[k] = val;
+                }
+            });
+            const matrixState = {};
+            ['rus', 'math', 'inf'].forEach(k => {
+                matrixState[k] = examTasksMatrix[k].items.map(it => !!it.done);
+            });
+            return {
+                completedTasks: cleanCompleted,
+                notes: cleanNotes,
+                matrix: matrixState,
+                updatedAt: new Date().toISOString(),
+                clientId: SESSION_ID
+            };
+        }
+
+        // Применение снимка данных с валидацией и полной заменой состояния
+        function applySnapshot(parsed) {
+            if (!parsed || typeof parsed !== 'object') {
+                throw new Error('Неверный формат данных');
+            }
+            if (parsed.completedTasks && typeof parsed.completedTasks === 'object' && !Array.isArray(parsed.completedTasks)) {
+                const nextCompleted = {};
+                Object.keys(parsed.completedTasks).forEach(k => {
+                    if (parsed.completedTasks[k]) nextCompleted[k] = true;
+                });
+                appState.completedTasks = nextCompleted;
+            }
+            if (parsed.notes && typeof parsed.notes === 'object' && !Array.isArray(parsed.notes)) {
+                const nextNotes = {};
+                Object.keys(parsed.notes).forEach(k => {
+                    if (typeof parsed.notes[k] === 'string' && parsed.notes[k].trim() !== '') {
+                        nextNotes[k] = parsed.notes[k];
+                    }
+                });
+                appState.notes = nextNotes;
+            }
+            if (parsed.matrix && typeof parsed.matrix === 'object') {
+                ['rus', 'math', 'inf'].forEach(k => {
+                    if (Array.isArray(parsed.matrix[k])) {
+                        parsed.matrix[k].forEach((val, idx) => {
+                            if (examTasksMatrix[k].items[idx]) {
+                                examTasksMatrix[k].items[idx].done = !!val;
+                            }
+                        });
+                    }
+                });
+            }
+        }
+
+        // Перерисовка интерфейса после загрузки свежих данных из облака
+        function refreshAllViews() {
+            updateAllCounters();
+            renderCalendar();
+            renderMatrix();
+            if (appState.activeModalKey && daysMap[appState.activeModalKey]) {
+                renderModalTasks(daysMap[appState.activeModalKey]);
+                const noteEl = document.getElementById('modal-note-input');
+                if (noteEl && document.activeElement !== noteEl) {
+                    noteEl.value = appState.notes[appState.activeModalKey] || '';
+                }
+            }
+        }
+
+        // Понятные сообщения об ошибках от Google Apps Script
+        function translateGasError(code) {
+            const c = String(code || '');
+            if (c === 'bad_token') return 'Неверный секретный код (должен совпадать с SECRET_TOKEN в Apps Script).';
+            if (c === 'empty_data') return 'Скрипт получил пустые данные.';
+            if (c === 'too_large') return 'Слишком большой объём заметок для одной ячейки (максимум 50 000 символов).';
+            return c || 'Неизвестная ошибка Google Таблицы';
+        }
+
+        // Разбор JSON-ответа Apps Script с подсказкой при ошибке доступа
+        async function parseGasResponse(res) {
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}: не удалось обратиться к скрипту.`);
+            }
+            const text = await res.text();
+            let parsed;
+            try {
+                parsed = JSON.parse(text);
+            } catch (e) {
+                throw new Error('Ответ пришёл не в формате JSON. Проверь, что в развёртывании Apps Script в поле «У кого есть доступ» выбрано «Все».');
+            }
+            if (!parsed || !parsed.ok) {
+                throw new Error(translateGasError(parsed && parsed.error));
+            }
+            return parsed;
+        }
+
+        // Загрузка данных из Google Таблицы
+        async function pullFromSheets(options = {}) {
+            if (!activeCloudUrl) return false;
+            const { saveIfEmpty = false, announce = false } = options;
+            cloudErrorText = '';
+            setCloudStatus('loading', 'Загрузка из таблицы...', 'Проверяем последние отметки в твоей Google Таблице…');
+            try {
+                const sep = activeCloudUrl.includes('?') ? '&' : '?';
+                const queryUrl = `${activeCloudUrl}${sep}action=load&token=${encodeURIComponent(activeCloudToken)}&ts=${Date.now()}`;
+                const res = await fetch(queryUrl, { method: 'GET', redirect: 'follow' });
+                const parsed = await parseGasResponse(res);
+
+                cloudMode = 'sheets';
+                cloudReady = true;
+                hasInitialRemoteSync = true;
+
+                if (parsed.data && typeof parsed.data === 'object') {
+                    applySnapshot(parsed.data);
+                    lastSyncTime = formatTimeShort(parsed.updatedAt || parsed.data.updatedAt);
+                    hasUnsavedChanges = false;
+                    refreshAllViews();
+                    setCloudStatus('ok');
+                    if (announce) showToast('Данные загружены из Google Таблицы!');
+                } else if (saveIfEmpty) {
+                    const pushed = await flushCloudSave(true);
+                    if (pushed && announce) showToast('Таблица подключена и заполнена!');
+                } else {
+                    lastSyncTime = formatTimeShort();
+                    setCloudStatus('ok', 'Google Таблица (пусто)', 'Таблица подключена, но записей в ней пока нет. Отметь любой день — и она заполнится сама.');
+                    if (announce) showToast('Таблица подключена (пока пустая)');
+                }
+                return true;
+            } catch (err) {
+                cloudErrorText = err && err.message ? err.message : String(err);
+                setCloudStatus('error', 'Ошибка Google Таблицы', cloudErrorText);
+                if (announce) showToast('Не удалось подключить таблицу — проверь ошибку', 'warn');
+                return false;
+            }
+        }
+
+        // Отправка текущего снимка в активное облако с защитой от гонок
+        async function flushCloudSave(announce = false) {
+            if (saveTimer) {
+                clearTimeout(saveTimer);
+                saveTimer = null;
+            }
+            if (cloudMode === 'none') {
+                hasUnsavedChanges = true;
+                setCloudStatus('none');
+                return false;
+            }
+            if (cloudWriteInFlight) {
+                cloudWritePending = true;
+                return true;
+            }
+
+            cloudWriteInFlight = true;
+            setCloudStatus('saving');
+            const payload = buildSnapshot();
+
+            try {
+                if (cloudMode === 'firebase') {
+                    if (!window.__egeFirebase) {
+                        throw new Error('Встроенное облако ещё загружается');
+                    }
+                    await window.__egeFirebase.save(payload);
+                    lastSyncTime = formatTimeShort(payload.updatedAt);
+                } else if (cloudMode === 'sheets') {
+                    // Используем text/plain, чтобы браузер не слал OPTIONS preflight к Apps Script
+                    const res = await fetch(activeCloudUrl, {
+                        method: 'POST',
+                        redirect: 'follow',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            token: activeCloudToken,
+                            data: payload
+                        })
+                    });
+                    const parsed = await parseGasResponse(res);
+                    lastSyncTime = formatTimeShort(parsed.updatedAt || payload.updatedAt);
+                }
+                cloudErrorText = '';
+                hasUnsavedChanges = false;
+                setCloudStatus('ok');
+                if (announce) showToast('Прогресс записан в облако!');
+                return true;
+            } catch (err) {
+                cloudErrorText = err && err.message ? err.message : String(err);
+                hasUnsavedChanges = true;
+                setCloudStatus('error', 'Не сохранилось в облако', cloudErrorText);
+                if (announce) showToast('Ошибка сохранения — жми «Облако»', 'warn');
+                return false;
+            } finally {
+                cloudWriteInFlight = false;
+                if (cloudWritePending) {
+                    cloudWritePending = false;
+                    flushCloudSave(false);
+                }
+            }
+        }
+
+        // Универсальная точка сохранения (отложенного или мгновенного)
+        function saveProgress(options = {}) {
+            userEditedLocally = true;
+            if (cloudMode === 'none') {
+                hasUnsavedChanges = true;
+                setCloudStatus('none');
+                return false;
+            }
+            const immediate = !!options.immediate;
+            const debounce = !!options.debounce && !immediate;
+            const announce = !!options.announce;
+
+            if (saveTimer) {
+                clearTimeout(saveTimer);
+                saveTimer = null;
+            }
+
+            if (debounce) {
+                hasUnsavedChanges = true;
+                setCloudStatus('saving', 'Сохранение...');
+                saveTimer = setTimeout(() => {
+                    saveTimer = null;
+                    flushCloudSave(announce);
+                }, 600);
+            } else {
+                flushCloudSave(announce);
+            }
+            return true;
+        }
+
+        // Подключение встроенного облака (используется в окне предпросмотра)
+        async function connectFirebaseCloud() {
+            if (!window.__egeFirebase || !window.__egeFirebase.available) {
+                return false;
+            }
+            cloudMode = 'firebase';
+            setCloudStatus('loading', 'Подключение облака...');
+            const ok = await window.__egeFirebase.start({
+                onRemoteData: (data) => {
+                    const isSelfEcho = hasInitialRemoteSync && data && data.clientId === SESSION_ID;
+                    if (isSelfEcho) {
+                        lastSyncTime = formatTimeShort(data.updatedAt);
+                        setCloudStatus('ok');
+                        return;
+                    }
+                    if (!hasInitialRemoteSync && userEditedLocally) {
+                        hasInitialRemoteSync = true;
+                        cloudReady = true;
+                        flushCloudSave(false);
+                        return;
+                    }
+                    try {
+                        applySnapshot(data);
+                        hasInitialRemoteSync = true;
+                        cloudReady = true;
+                        hasUnsavedChanges = false;
+                        lastSyncTime = formatTimeShort(data.updatedAt);
+                        refreshAllViews();
+                        setCloudStatus('ok');
+                    } catch (err) {
+                        console.error('Ошибка разбора снимка из облака:', err);
+                    }
+                },
+                onRemoteEmpty: () => {
+                    hasInitialRemoteSync = true;
+                    cloudReady = true;
+                    lastSyncTime = formatTimeShort();
+                    setCloudStatus('ok');
+                },
+                onError: (err) => {
+                    cloudErrorText = err && err.message ? err.message : 'Нет связи с облаком';
+                    setCloudStatus('error', 'Ошибка облака', cloudErrorText);
+                }
+            });
+            if (!ok) {
+                cloudMode = 'none';
+                setCloudStatus('none');
+            }
+            return ok;
+        }
+
+        // Выбор режима хранения при старте приложения
+        function initCloudStorage() {
+            if (activeCloudUrl) {
+                cloudMode = 'sheets';
+                pullFromSheets({ saveIfEmpty: true, announce: false });
+                return;
+            }
+            if (window.__egeFirebase && window.__egeFirebase.available) {
+                connectFirebaseCloud();
+                return;
+            }
+            cloudMode = 'none';
+            setCloudStatus('none');
+            window.__onEgeFirebaseLoaded = () => {
+                if (cloudMode === 'none' && !activeCloudUrl && window.__egeFirebase && window.__egeFirebase.available) {
+                    connectFirebaseCloud();
+                }
+            };
+        }
+
+        const subStyles = {
+            math: { pill: "bg-blue-950/80 text-blue-300 border-blue-800/70", dot: "bg-blue-400" },
+            inf:  { pill: "bg-emerald-950/80 text-emerald-300 border-emerald-800/70", dot: "bg-emerald-400" },
+            rus:  { pill: "bg-rose-950/80 text-rose-300 border-rose-800/70", dot: "bg-rose-400" },
+            mock: { pill: "bg-amber-950/80 text-amber-300 border-amber-800/70", dot: "bg-amber-400" },
+            rest: { pill: "bg-slate-800/80 text-slate-300 border-slate-700", dot: "bg-slate-400" },
+            exam: { pill: "bg-red-600 text-white border-red-500 shadow-md shadow-red-600/20", dot: "bg-white" }
+        };
+
+        const weekdaysFull = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
+        const monthsGen = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+
+        // ==================== 5. ОФИЦИАЛЬНАЯ ШКАЛА ПЕРЕВОДА БАЛЛОВ ЕГЭ ====================
+        const officialEgeScales = {
+            // Профильная математика (0–32 перв. баллов): 12 перв. = 70, 18 перв. (1-12 + 13,15,16) = 82
+            math: [0, 6, 11, 17, 22, 27, 34, 40, 46, 52, 58, 64, 70, 72, 74, 76, 78, 80, 82, 84, 86, 88, 90, 92, 94, 95, 96, 97, 98, 99, 100, 100, 100],
+            // Русский язык (0–50 перв. баллов)
+            rus:  [0, 3, 5, 8, 10, 12, 15, 17, 20, 22, 24, 27, 29, 32, 34, 36, 37, 39, 40, 42, 43, 45, 46, 48, 49, 51, 52, 54, 55, 57, 58, 60, 61, 63, 64, 66, 67, 69, 70, 72, 73, 75, 78, 81, 83, 86, 89, 91, 94, 97, 100],
+            // Информатика (0–29 перв. баллов)
+            inf:  [0, 7, 14, 20, 27, 34, 40, 43, 46, 48, 51, 54, 56, 59, 62, 64, 67, 70, 72, 75, 78, 80, 83, 85, 88, 90, 93, 95, 98, 100]
+        };
+
+        function calcSecondaryScore(subKey, primary) {
+            const scale = officialEgeScales[subKey] || [];
+            if (primary <= 0) return 0;
+            if (primary >= scale.length) return 100;
+            return scale[primary];
+        }
+
+        function updateAllCounters() {
+            // 1. Прогресс по дням календаря
+            const allDays = Object.values(daysMap);
+            let doneDaysCount = 0;
+            allDays.forEach(day => {
+                if (day.tasks.length > 0 && day.tasks.every(t => !!appState.completedTasks[t.id])) {
+                    doneDaysCount++;
+                }
+            });
+            const pct = Math.round((doneDaysCount / allDays.length) * 100);
+            document.getElementById('days-progress-text').textContent = `${doneDaysCount} / ${allDays.length} (${pct}%)`;
+            document.getElementById('days-progress-bar').style.width = `${pct}%`;
+
+            // 2. Прогноз баллов из 300 по официальной шкале
+            let sum300 = 0;
+            ['rus', 'math', 'inf'].forEach(subKey => {
+                const group = examTasksMatrix[subKey];
+                const earned = group.items.reduce((acc, item) => acc + (item.done ? item.pts : 0), 0);
+                const sec = calcSecondaryScore(subKey, earned);
+                sum300 += sec;
+                const el = document.getElementById(`score-${subKey}`);
+                if (el) el.textContent = sec;
+            });
+            document.getElementById('score-sum').textContent = sum300;
+            document.getElementById('total-predicted-score').textContent = sum300;
+        }
+
+        function updateExamTimers() {
+            const now = new Date();
+            const baseToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const dates = {
+                rus: new Date(2027, 5, 4),
+                math: new Date(2027, 5, 7),
+                inf: new Date(2027, 5, 18)
+            };
+            Object.entries(dates).forEach(([k, target]) => {
+                const diffDays = Math.round((target - baseToday) / (1000 * 60 * 60 * 24));
+                const el = document.getElementById(`timer-${k}`);
+                if (!el) return;
+                if (diffDays > 0) el.textContent = `(${diffDays} дн.)`;
+                else if (diffDays === 0) el.textContent = `(сегодня!)`;
+                else el.textContent = `(прошёл)`;
+            });
+        }
+
+        // ==================== 6. РЕНДЕР КАЛЕНДАРЯ ====================
+        function renderMonthsBar() {
+            const box = document.getElementById('month-selector');
+            box.innerHTML = '';
+            monthsMeta.forEach((m, idx) => {
+                const btn = document.createElement('button');
+                const active = idx === appState.monthIndex && !appState.searchQuery;
+                btn.className = `px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${
+                    active 
+                    ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/25' 
+                    : 'bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800'
+                }`;
+                btn.textContent = m.name;
+                btn.onclick = () => {
+                    appState.searchQuery = '';
+                    document.getElementById('topic-search').value = '';
+                    document.getElementById('clear-search').classList.add('hidden');
+                    appState.monthIndex = idx;
+                    renderCalendar();
+                };
+                box.appendChild(btn);
+            });
+        }
+
+        function renderCalendar() {
+            renderMonthsBar();
+            const grid = document.getElementById('calendar-grid-body');
+            grid.innerHTML = '';
+
+            // Если активен поиск — показываем все подходящие дни со всех месяцев
+            if (appState.searchQuery.trim().length > 0) {
+                const q = appState.searchQuery.trim().toLowerCase();
+                const matches = Object.values(daysMap).filter(day => 
+                    day.tasks.some(t => t.title.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q))
+                );
+
+                if (matches.length === 0) {
+                    grid.innerHTML = `<div class="col-span-full py-16 text-center text-slate-400 text-sm">По запросу «${escapeHtml(appState.searchQuery)}» ничего не найдено</div>`;
+                    return;
+                }
+
+                matches.forEach(dayInfo => {
+                    grid.appendChild(createDayCell(dayInfo, true));
+                });
+                return;
+            }
+
+            // Обычный помесячный режим
+            const { year, month } = monthsMeta[appState.monthIndex];
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+
+            let offset = firstDay.getDay() - 1;
+            if (offset === -1) offset = 6;
+
+            for (let i = 0; i < offset; i++) {
+                const pad = document.createElement('div');
+                pad.className = 'hidden md:block bg-slate-950/60 min-h-[155px]';
+                grid.appendChild(pad);
+            }
+
+            for (let d = 1; d <= lastDay.getDate(); d++) {
+                const curDate = new Date(year, month, d);
+                const key = toDateKey(curDate);
+                const dayInfo = daysMap[key];
+
+                if (!dayInfo) {
+                    const out = document.createElement('div');
+                    out.className = 'hidden md:flex flex-col justify-between bg-slate-950/40 p-3 min-h-[155px] opacity-30';
+                    out.innerHTML = `<span class="text-xs font-mono-num text-slate-500">${d}</span>`;
+                    grid.appendChild(out);
+                    continue;
+                }
+
+                grid.appendChild(createDayCell(dayInfo, false));
+            }
+        }
+
+        function createDayCell(dayInfo, showMonthLabel) {
+            const dObj = dayInfo.date;
+            const isAllDone = dayInfo.tasks.every(t => !!appState.completedTasks[t.id]);
+            const isExam = dayInfo.kind === 'exam';
+            const hasNote = !!(appState.notes[dayInfo.key] && appState.notes[dayInfo.key].trim());
+
+            let matchesFilter = true;
+            if (appState.filter !== 'all') {
+                matchesFilter = dayInfo.tasks.some(t => t.sub === appState.filter);
+            }
+
+            const cell = document.createElement('div');
+            cell.className = `day-cell relative flex flex-col justify-between p-3 min-h-[155px] cursor-pointer ${
+                isExam ? 'bg-rose-950/50 ring-2 ring-inset ring-rose-500' :
+                isAllDone ? 'bg-emerald-950/25' :
+                dayInfo.kind === 'rest' ? 'bg-slate-900/60' : 'bg-slate-900'
+            } ${!matchesFilter ? 'opacity-20' : ''}`;
+
+            // Верх: число + чекбокс дня
+            const top = document.createElement('div');
+            top.className = 'flex items-center justify-between gap-1 mb-2';
+
+            const dateStr = showMonthLabel 
+                ? `${dObj.getDate()} ${monthsGen[dObj.getMonth()].slice(0, 3)}`
+                : `${dObj.getDate()}`;
+
+            top.innerHTML = `
+                <div class="flex items-center gap-1.5">
+                    <span class="font-mono-num text-sm font-extrabold ${isExam ? 'text-rose-400' : isAllDone ? 'text-emerald-400' : 'text-white'}">${dateStr}</span>
+                    <span class="md:hidden text-[11px] text-slate-400">${weekdaysFull[dObj.getDay()].slice(0, 2)}</span>
+                    ${hasNote ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-400" title="Есть заметка"></span>' : ''}
+                </div>
+            `;
+
+            const check = document.createElement('button');
+            check.className = `w-6 h-6 rounded-lg flex items-center justify-center border transition ${
+                isAllDone 
+                ? 'bg-emerald-500 border-emerald-400 text-slate-950 shadow-sm' 
+                : 'border-slate-700 bg-slate-800/80 text-transparent hover:border-indigo-400'
+            }`;
+            check.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>`;
+            check.onclick = (e) => {
+                e.stopPropagation();
+                const targetState = !isAllDone;
+                dayInfo.tasks.forEach(t => {
+                    appState.completedTasks[t.id] = targetState;
+                });
+                const saved = saveProgress({ immediate: true });
+                updateAllCounters();
+                renderCalendar();
+                if (!saved) {
+                    showToast("Облако не подключено — нажми «Облако» или «Бэкап»", "warn");
+                } else {
+                    showToast(targetState ? "День закрыт!" : "Отметка снята");
+                }
+            };
+
+            top.appendChild(check);
+            cell.appendChild(top);
+
+            // Задачи внутри ячейки
+            const list = document.createElement('div');
+            list.className = 'space-y-1.5 flex-1';
+
+            dayInfo.tasks.forEach(t => {
+                const st = subStyles[t.sub] || subStyles.rest;
+                const taskDone = !!appState.completedTasks[t.id];
+                const item = document.createElement('div');
+                item.className = `px-2 py-1.5 rounded-lg border text-[11px] leading-snug ${st.pill} ${taskDone && !isExam ? 'opacity-50 line-through' : ''}`;
+                item.innerHTML = `
+                    <div class="font-bold truncate">${t.title}</div>
+                    <div class="line-clamp-2 text-[10px] opacity-85 mt-0.5">${t.desc}</div>
+                `;
+                list.appendChild(item);
+            });
+
+            cell.appendChild(list);
+
+            // Низ ячейки
+            const foot = document.createElement('div');
+            foot.className = 'mt-2 pt-1.5 border-t border-slate-800/80 flex items-center justify-between text-[10px] font-mono-num text-slate-500';
+            foot.innerHTML = `<span>${dayInfo.hours}</span><span>Открыть →</span>`;
+            cell.appendChild(foot);
+
+            cell.onclick = () => openModal(dayInfo.key);
+            return cell;
+        }
+
+        // ==================== 7. МОДАЛЬНОЕ ОКНО ДНЯ ====================
+        function openModal(key) {
+            const info = daysMap[key];
+            if (!info) return;
+            appState.activeModalKey = key;
+
+            const d = info.date;
+            document.getElementById('modal-title').textContent = `${d.getDate()} ${monthsGen[d.getMonth()]} ${d.getFullYear()}`;
+            document.getElementById('modal-badge').textContent = weekdaysFull[d.getDay()];
+            document.getElementById('modal-subtitle').textContent = `Плановая нагрузка: ${info.hours}`;
+
+            renderModalTasks(info);
+
+            const noteEl = document.getElementById('modal-note-input');
+            noteEl.value = appState.notes[key] || '';
+
+            const modal = document.getElementById('day-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function renderModalTasks(info) {
+            const box = document.getElementById('modal-task-list');
+            box.innerHTML = '';
+
+            info.tasks.forEach(t => {
+                const st = subStyles[t.sub] || subStyles.rest;
+                const isDone = !!appState.completedTasks[t.id];
+
+                const row = document.createElement('div');
+                row.className = `p-4 rounded-2xl border transition cursor-pointer flex items-start gap-3 ${st.pill} ${isDone ? 'opacity-65' : ''}`;
+                row.innerHTML = `
+                    <div class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${isDone ? 'bg-emerald-500 border-emerald-400 text-slate-950' : 'border-white/30 bg-black/20'}">
+                        ${isDone ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>' : ''}
+                    </div>
+                    <div class="flex-1">
+                        <div class="font-bold text-sm ${isDone ? 'line-through' : ''}">${t.title}</div>
+                        <p class="text-xs opacity-90 mt-1 leading-relaxed">${t.desc}</p>
+                    </div>
+                `;
+                row.onclick = () => {
+                    appState.completedTasks[t.id] = !appState.completedTasks[t.id];
+                    const saved = saveProgress({ immediate: true });
+                    renderModalTasks(info);
+                    updateAllCounters();
+                    renderCalendar();
+                    if (!saved) {
+                        showToast("Облако не подключено — нажми «Облако» или «Бэкап»", "warn");
+                    }
+                };
+                box.appendChild(row);
+            });
+
+            const allDone = info.tasks.every(t => !!appState.completedTasks[t.id]);
+            const btn = document.getElementById('modal-complete-all');
+            if (allDone) {
+                btn.className = "flex-1 py-3 px-4 rounded-xl font-bold text-sm bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition";
+                btn.textContent = "✓ Все задачи дня выполнены";
+            } else {
+                btn.className = "flex-1 py-3 px-4 rounded-xl font-bold text-sm bg-indigo-600 hover:bg-indigo-500 text-white transition shadow-lg shadow-indigo-600/25";
+                btn.textContent = "Отметить все задачи выполненными";
+            }
+        }
+
+        function closeModal() {
+            if (appState.activeModalKey) {
+                const inputVal = document.getElementById('modal-note-input').value;
+                const prevVal = appState.notes[appState.activeModalKey] || '';
+                if (inputVal !== prevVal || saveTimer) {
+                    appState.notes[appState.activeModalKey] = inputVal;
+                    saveProgress({ immediate: true });
+                }
+                renderCalendar();
+            }
+            const modal = document.getElementById('day-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            appState.activeModalKey = null;
+        }
+
+        // ==================== 8. РЕНДЕР МАТРИЦЫ 300 БАЛЛОВ ====================
+        function renderMatrix() {
+            const container = document.getElementById('matrix-columns');
+            container.innerHTML = '';
+
+            const colorClasses = {
+                rose: "border-t-rose-500 text-rose-400 bg-rose-500/10",
+                blue: "border-t-blue-500 text-blue-400 bg-blue-500/10",
+                emerald: "border-t-emerald-500 text-emerald-400 bg-emerald-500/10"
+            };
+
+            Object.entries(examTasksMatrix).forEach(([subKey, group]) => {
+                const earned = group.items.reduce((acc, it) => acc + (it.done ? it.pts : 0), 0);
+                const sec = calcSecondaryScore(subKey, earned);
+                const col = document.createElement('div');
+                col.className = `glass-card rounded-2xl p-5 border-t-4 ${colorClasses[group.color].split(' ')[0]} flex flex-col justify-between space-y-4`;
+
+                let itemsHtml = '';
+                group.items.forEach((item, idx) => {
+                    itemsHtml += `
+                        <div data-sub="${subKey}" data-idx="${idx}" class="matrix-item p-3 rounded-xl border transition cursor-pointer flex items-center justify-between gap-3 ${
+                            item.done
+                            ? 'bg-emerald-950/30 border-emerald-700/60 text-white'
+                            : 'bg-slate-900/90 border-slate-800 text-slate-300 hover:border-slate-600'
+                        }">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
+                                    item.done ? 'bg-emerald-500 border-emerald-400 text-slate-950' : 'border-slate-600'
+                                }">
+                                    ${item.done ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>' : ''}
+                                </div>
+                                <span class="text-xs font-medium leading-snug ${item.done ? 'line-through opacity-80' : ''}">${item.label}</span>
+                            </div>
+                            <span class="font-mono-num text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300 shrink-0">+${item.pts}</span>
+                        </div>
+                    `;
+                });
+
+                col.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-extrabold text-white text-base">${group.name}</h3>
+                            <span class="font-mono-num text-sm font-black px-2.5 py-1 rounded-lg ${colorClasses[group.color].split(' ').slice(1).join(' ')}">${sec} / 100</span>
+                        </div>
+                        <div class="text-xs text-slate-400 mb-4">Первичные баллы: <span class="text-white font-mono-num font-bold">${earned} из ${group.maxPrimary}</span></div>
+                        <div class="space-y-2">${itemsHtml}</div>
+                    </div>
+                `;
+
+                container.appendChild(col);
+            });
+
+            document.querySelectorAll('.matrix-item').forEach(el => {
+                el.onclick = () => {
+                    const s = el.dataset.sub;
+                    const i = parseInt(el.dataset.idx, 10);
+                    examTasksMatrix[s].items[i].done = !examTasksMatrix[s].items[i].done;
+                    const saved = saveProgress({ immediate: true });
+                    updateAllCounters();
+                    renderMatrix();
+                    if (!saved) {
+                        showToast("Облако не подключено — нажми «Облако» или «Бэкап»", "warn");
+                    }
+                };
+            });
+        }
+
+        // ==================== 9. МОДАЛКИ ОБЛАКА, БЭКАПА И УВЕДОМЛЕНИЯ ====================
+        function copyTextSafe(text, targetArea) {
+            if (targetArea) {
+                targetArea.value = text;
+                targetArea.focus();
+                targetArea.select();
+                targetArea.setSelectionRange(0, text.length);
+                try {
+                    return document.execCommand('copy');
+                } catch (err) {
+                    return false;
+                }
+            }
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                return document.execCommand('copy');
+            } catch (err) {
+                return false;
+            } finally {
+                temp.remove();
+            }
+        }
+
+        function buildAppsScriptCode(token) {
+            const safeToken = JSON.stringify(String(token || '').trim());
+            return [
+                "// Сервер синхронизации трекера ЕГЭ 300 с Google Таблицей",
+                "const SHEET_NAME = 'EGE300';",
+                "const SECRET_TOKEN = " + safeToken + ";",
+                "",
+                "function getSheet_() {",
+                "  const ss = SpreadsheetApp.getActiveSpreadsheet();",
+                "  let sh = ss.getSheetByName(SHEET_NAME);",
+                "  if (!sh) {",
+                "    sh = ss.insertSheet(SHEET_NAME);",
+                "    sh.getRange('A1').setValue('ege300_state');",
+                "  }",
+                "  return sh;",
+                "}",
+                "",
+                "function jsonOut_(obj) {",
+                "  return ContentService",
+                "    .createTextOutput(JSON.stringify(obj))",
+                "    .setMimeType(ContentService.MimeType.JSON);",
+                "}",
+                "",
+                "function okToken_(token) {",
+                "  if (!SECRET_TOKEN) return true;",
+                "  return String(token || '') === SECRET_TOKEN;",
+                "}",
+                "",
+                "function doGet(e) {",
+                "  try {",
+                "    const token = (e && e.parameter && e.parameter.token) || '';",
+                "    if (!okToken_(token)) {",
+                "      return jsonOut_({ ok: false, error: 'bad_token' });",
+                "    }",
+                "    const sh = getSheet_();",
+                "    const raw = String(sh.getRange('B1').getValue() || '').trim();",
+                "    const updatedAt = String(sh.getRange('C1').getValue() || '');",
+                "    const data = raw ? JSON.parse(raw) : null;",
+                "    return jsonOut_({ ok: true, data: data, updatedAt: updatedAt });",
+                "  } catch (err) {",
+                "    return jsonOut_({ ok: false, error: String(err) });",
+                "  }",
+                "}",
+                "",
+                "function doPost(e) {",
+                "  const lock = LockService.getScriptLock();",
+                "  try {",
+                "    lock.waitLock(10000);",
+                "    const text = (e && e.postData && e.postData.contents) || '{}';",
+                "    const body = JSON.parse(text);",
+                "    if (!okToken_(body.token)) {",
+                "      return jsonOut_({ ok: false, error: 'bad_token' });",
+                "    }",
+                "    if (!body.data || typeof body.data !== 'object') {",
+                "      return jsonOut_({ ok: false, error: 'empty_data' });",
+                "    }",
+                "    const serialized = JSON.stringify(body.data);",
+                "    if (serialized.length > 48000) {",
+                "      return jsonOut_({ ok: false, error: 'too_large' });",
+                "    }",
+                "    const sh = getSheet_();",
+                "    const nowIso = new Date().toISOString();",
+                "    sh.getRange('A1').setValue('ege300_state');",
+                "    sh.getRange('B1').setNumberFormat('@').setValue(serialized);",
+                "    sh.getRange('C1').setValue(nowIso);",
+                "    return jsonOut_({ ok: true, updatedAt: nowIso });",
+                "  } catch (err) {",
+                "    return jsonOut_({ ok: false, error: String(err) });",
+                "  } finally {",
+                "    try { lock.releaseLock(); } catch (ignore) {}",
+                "  }",
+                "}"
+            ].join('\n');
+        }
+
+        function refreshCloudConfigSnippet(url, token) {
+            const wrap = document.getElementById('cloud-snippet-wrap');
+            const snippetEl = document.getElementById('cloud-config-snippet');
+            if (!wrap || !snippetEl) return;
+            const cleanUrl = String(url || '').trim();
+            const cleanToken = String(token || '').trim();
+            if (cleanUrl) {
+                snippetEl.value = `const GOOGLE_SHEET_URL = ${JSON.stringify(cleanUrl)};\nconst GOOGLE_SHEET_TOKEN = ${JSON.stringify(cleanToken)};`;
+                wrap.classList.remove('hidden');
+            } else {
+                wrap.classList.add('hidden');
+            }
+        }
+
+        function openCloudModal() {
+            const urlInput = document.getElementById('cloud-url-input');
+            const tokenInput = document.getElementById('cloud-token-input');
+            const gasArea = document.getElementById('gas-code-preview');
+
+            urlInput.value = activeCloudUrl || '';
+            tokenInput.value = activeCloudToken || '';
+            gasArea.value = buildAppsScriptCode(tokenInput.value);
+            refreshCloudConfigSnippet(activeCloudUrl, activeCloudToken);
+
+            if (cloudErrorText) {
+                setCloudStatus('error', undefined, cloudErrorText);
+            } else if (cloudMode === 'sheets' || cloudMode === 'firebase') {
+                setCloudStatus('ok');
+            } else {
+                setCloudStatus('none');
+            }
+
+            const modal = document.getElementById('cloud-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCloudModal() {
+            const modal = document.getElementById('cloud-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openBackupModal() {
+            const area = document.getElementById('backup-json-area');
+            area.value = JSON.stringify(buildSnapshot(), null, 2);
+
+            const hint = document.getElementById('backup-storage-hint');
+            if (cloudMode === 'sheets') {
+                hint.textContent = 'Google Таблица подключена — прогресс сохраняется автоматически. Бэкап пригодится как дополнительная копия.';
+            } else if (cloudMode === 'firebase') {
+                hint.textContent = 'Встроенное облако активно. Скачай файл или скопируй код, если хочешь перенести отметки на Google Сайты.';
+            } else {
+                hint.textContent = 'Облако пока не подключено. Можно сохранить копию вручную или подключить Google Таблицу кнопкой «Облако».';
+            }
+
+            const modal = document.getElementById('backup-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeBackupModal() {
+            const modal = document.getElementById('backup-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function restoreFromRawJson(rawText) {
+            try {
+                const parsed = JSON.parse(rawText);
+                applySnapshot(parsed);
+                const saved = saveProgress({ immediate: true });
+                updateAllCounters();
+                renderCalendar();
+                renderMatrix();
+                if (saved) {
+                    showToast('Прогресс восстановлен и отправлен в облако!');
+                } else {
+                    showToast('Прогресс восстановлен (подключи «Облако», чтобы не сбросилось)', 'warn');
+                }
+                closeBackupModal();
+            } catch (e) {
+                showToast('Ошибка: некорректный JSON-код', 'warn');
+            }
+        }
+
+        function showToast(msg, type = 'ok') {
+            const t = document.getElementById('toast');
+            const dot = document.getElementById('toast-dot');
+            document.getElementById('toast-text').textContent = msg;
+            if (dot) {
+                dot.className = `w-2.5 h-2.5 rounded-full ${type === 'warn' ? 'bg-amber-400' : 'bg-emerald-400'}`;
+            }
+            t.classList.remove('translate-y-20', 'opacity-0');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 2600);
+        }
+
+        // ==================== 10. ИНИЦИАЛИЗАЦИЯ СОБЫТИЙ ====================
+        function initApp() {
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.onclick = () => {
+                    document.querySelectorAll('.nav-tab').forEach(b => {
+                        b.classList.remove('bg-indigo-600', 'text-white', 'shadow');
+                        b.classList.add('text-slate-400');
+                    });
+                    btn.classList.add('bg-indigo-600', 'text-white', 'shadow');
+                    btn.classList.remove('text-slate-400');
+
+                    const tab = btn.dataset.tab;
+                    ['calendar', 'matrix', 'strategy'].forEach(v => {
+                        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tab);
+                    });
+                    if (tab === 'matrix') renderMatrix();
+                };
+            });
+
+            document.querySelectorAll('.filter-chip').forEach(chip => {
+                chip.onclick = () => {
+                    document.querySelectorAll('.filter-chip').forEach(c => {
+                        c.classList.remove('bg-white', 'text-slate-950');
+                        c.classList.add('bg-slate-800/80');
+                    });
+                    chip.classList.remove('bg-slate-800/80');
+                    chip.classList.add('bg-white', 'text-slate-950');
+                    appState.filter = chip.dataset.filter;
+                    renderCalendar();
+                };
+            });
+
+            const searchInput = document.getElementById('topic-search');
+            const clearSearchBtn = document.getElementById('clear-search');
+            searchInput.addEventListener('input', (e) => {
+                appState.searchQuery = e.target.value;
+                clearSearchBtn.classList.toggle('hidden', !appState.searchQuery);
+                renderCalendar();
+            });
+            clearSearchBtn.onclick = () => {
+                appState.searchQuery = '';
+                searchInput.value = '';
+                clearSearchBtn.classList.add('hidden');
+                renderCalendar();
+            };
+
+            document.getElementById('modal-close').onclick = closeModal;
+            document.getElementById('day-modal').onclick = (e) => {
+                if (e.target.id === 'day-modal') closeModal();
+            };
+            document.getElementById('modal-note-input').addEventListener('input', (e) => {
+                if (!appState.activeModalKey) return;
+                appState.notes[appState.activeModalKey] = e.target.value;
+                saveProgress({ debounce: true });
+            });
+            document.getElementById('modal-complete-all').onclick = () => {
+                if (!appState.activeModalKey) return;
+                const info = daysMap[appState.activeModalKey];
+                const allDone = info.tasks.every(t => !!appState.completedTasks[t.id]);
+                info.tasks.forEach(t => appState.completedTasks[t.id] = !allDone);
+                const saved = saveProgress({ immediate: true });
+                renderModalTasks(info);
+                updateAllCounters();
+                renderCalendar();
+                if (!saved) {
+                    showToast("Облако не подключено — нажми «Облако» или «Бэкап»", "warn");
+                } else {
+                    showToast(!allDone ? "Все задачи дня выполнены!" : "Отметки сняты");
+                }
+            };
+
+            // События модального окна облака (Google Таблица)
+            document.getElementById('open-cloud-btn').onclick = openCloudModal;
+            document.getElementById('storage-badge').onclick = openCloudModal;
+            document.getElementById('cloud-close').onclick = closeCloudModal;
+            document.getElementById('cloud-modal').onclick = (e) => {
+                if (e.target.id === 'cloud-modal') closeCloudModal();
+            };
+
+            document.getElementById('cloud-token-input').addEventListener('input', (e) => {
+                document.getElementById('gas-code-preview').value = buildAppsScriptCode(e.target.value);
+            });
+
+            document.getElementById('copy-gas-btn').onclick = () => {
+                const token = document.getElementById('cloud-token-input').value;
+                const code = buildAppsScriptCode(token);
+                const area = document.getElementById('gas-code-preview');
+                if (copyTextSafe(code, area)) {
+                    showToast('Код для Apps Script скопирован!');
+                } else {
+                    showToast('Выдели код вручную и нажми Ctrl+C', 'warn');
+                }
+            };
+
+            document.getElementById('copy-config-line-btn').onclick = () => {
+                const area = document.getElementById('cloud-config-snippet');
+                if (copyTextSafe(area.value, area)) {
+                    showToast('2 строчки скопированы — вставь в начало <script>!');
+                } else {
+                    showToast('Выдели строки вручную и нажми Ctrl+C', 'warn');
+                }
+            };
+
+            document.getElementById('cloud-connect-btn').onclick = async () => {
+                const url = document.getElementById('cloud-url-input').value.trim();
+                const token = document.getElementById('cloud-token-input').value.trim();
+                if (!url) {
+                    showToast('Вставь ссылку на веб-приложение (…/exec)', 'warn');
+                    return;
+                }
+                if (!url.startsWith('https://')) {
+                    showToast('Ссылка должна начинаться с https://', 'warn');
+                    return;
+                }
+                activeCloudUrl = url;
+                activeCloudToken = token;
+                refreshCloudConfigSnippet(activeCloudUrl, activeCloudToken);
+                await pullFromSheets({ saveIfEmpty: true, announce: true });
+            };
+
+            document.getElementById('cloud-pull-btn').onclick = () => {
+                pullFromSheets({ saveIfEmpty: false, announce: true });
+            };
+
+            document.getElementById('cloud-push-btn').onclick = () => {
+                saveProgress({ immediate: true, announce: true });
+            };
+
+            // События модального окна бэкапа
+            document.getElementById('open-backup-btn').onclick = openBackupModal;
+            document.getElementById('backup-close').onclick = closeBackupModal;
+            document.getElementById('backup-modal').onclick = (e) => {
+                if (e.target.id === 'backup-modal') closeBackupModal();
+            };
+
+            document.getElementById('export-file-btn').onclick = () => {
+                try {
+                    const dataStr = JSON.stringify(buildSnapshot(), null, 2);
+                    const blob = new Blob([dataStr], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `ege300-backup-${toDateKey(new Date())}.json`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+                    showToast('Файл бэкапа скачан!');
+                } catch (e) {
+                    showToast('Скачивание заблокировано — скопируй код ниже', 'warn');
+                }
+            };
+
+            const fileInput = document.getElementById('import-file-input');
+            document.getElementById('import-file-btn').onclick = () => fileInput.click();
+            fileInput.onchange = (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => restoreFromRawJson(String(reader.result || ''));
+                reader.onerror = () => showToast('Не удалось прочитать файл', 'warn');
+                reader.readAsText(file, 'utf-8');
+                fileInput.value = '';
+            };
+
+            document.getElementById('copy-code-btn').onclick = () => {
+                const area = document.getElementById('backup-json-area');
+                if (copyTextSafe(JSON.stringify(buildSnapshot(), null, 2), area)) {
+                    showToast('Код скопирован в буфер!');
+                } else {
+                    showToast('Выдели текст и нажми Ctrl+C', 'warn');
+                }
+            };
+
+            document.getElementById('apply-code-btn').onclick = () => {
+                const area = document.getElementById('backup-json-area');
+                restoreFromRawJson(area.value.trim());
+            };
+
+            // Повторная отправка при восстановлении интернета
+            window.addEventListener('online', () => {
+                if (cloudMode !== 'none' && hasUnsavedChanges) {
+                    flushCloudSave(false);
+                }
+            });
+
+            // Предупреждение только если изменения ещё не успели уйти в облако
+            window.addEventListener('beforeunload', (e) => {
+                if (hasUnsavedChanges || cloudWriteInFlight || saveTimer) {
+                    e.preventDefault();
+                    e.returnValue = '';
+                }
+            });
+
+            updateExamTimers();
+            updateAllCounters();
+            renderCalendar();
+            renderMatrix();
+            initCloudStorage();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+
+    <!-- Модуль встроенного облачного сохранения -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        let fbDb = null;
+        let fbUser = null;
+        let fbDocRef = null;
+        let fbUnsubscribe = null;
+
+        async function startFirebaseCloud(callbacks) {
+            if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+                return false;
+            }
+            try {
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                fbDb = getFirestore(app);
+
+                let cred;
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    cred = await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    cred = await signInAnonymously(auth);
+                }
+                fbUser = cred.user;
+                if (!fbUser) return false;
+
+                fbDocRef = doc(fbDb, 'artifacts', appId, 'users', fbUser.uid, 'ege300', 'progress');
+
+                if (fbUnsubscribe) fbUnsubscribe();
+                fbUnsubscribe = onSnapshot(
+                    fbDocRef,
+                    (snap) => {
+                        if (snap.exists()) {
+                            callbacks.onRemoteData(snap.data());
+                        } else {
+                            callbacks.onRemoteEmpty();
+                        }
+                    },
+                    (err) => {
+                        console.error('Ошибка синхронизации с облаком:', err);
+                        callbacks.onError(err);
+                    }
+                );
+
+                return true;
+            } catch (err) {
+                console.error('Не удалось подключить встроенное облако:', err);
+                callbacks.onError(err);
+                return false;
+            }
+        }
+
+        async function writeFirebaseCloud(payload) {
+            if (!fbUser || !fbDb || !fbDocRef) {
+                throw new Error('Облако не инициализировано');
+            }
+            await setDoc(fbDocRef, payload);
+        }
+
+        window.__egeFirebase = {
+            available: typeof __firebase_config !== 'undefined' && Boolean(__firebase_config),
+            start: startFirebaseCloud,
+            save: writeFirebaseCloud
+        };
+
+        if (typeof window.__onEgeFirebaseLoaded === 'function') {
+            window.__onEgeFirebaseLoaded();
+        }
+    </script>
+</body>
+</html>
